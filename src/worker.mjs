@@ -2,11 +2,13 @@ import { DurableObject } from "cloudflare:workers";
 import { Room, privateRoomKey, checkPrivateRate } from "./room-core.mjs";
 
 import { Leaderboard } from "./leaderboard-core.mjs";
+import { MysteryGame } from "./mystery-core.mjs";
 
 export class RadioRoom extends DurableObject {
   constructor(ctx,env){
     super(ctx,env);
     this.leaderboard=new Leaderboard(ctx.storage);
+    this.mystery=new MysteryGame(ctx.storage);
     this.room=new Room(ctx,async(action,body)=>{
       const globalBoard=env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("village-leaderboard-v1"));
       const response=await globalBoard.fetch("https://internal/leaderboard-"+action,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -16,6 +18,25 @@ export class RadioRoom extends DurableObject {
   }
   async fetch(req){
     const path=new URL(req.url).pathname;
+    if(path.startsWith("/mystere-api/")){
+      const action=path.slice("/mystere-api/".length);
+      const headers={"Cache-Control":"no-store"};
+      try{
+        let body={};
+        if(["top","run"].includes(action)){
+          if(req.method!=="GET")return Response.json({error:"Méthode refusée."},{status:405,headers});
+          body.id=new URL(req.url).searchParams.get("id");
+        }else{
+          if(req.method!=="POST")return Response.json({error:"Méthode refusée."},{status:405,headers});
+          const reader=req.body?.getReader();if(!reader)return Response.json({error:"Requête invalide."},{status:400,headers});
+          let size=0,parts=[];
+          while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return Response.json({error:"Requête trop longue."},{status:413,headers})}parts.push(value)}
+          const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.byteLength}
+          try{body=JSON.parse(new TextDecoder().decode(bytes));if(!body||typeof body!=="object"||Array.isArray(body))throw Error()}catch{return Response.json({error:"Requête invalide."},{status:400,headers})}
+        }
+        return Response.json(await this.mystery.request(action,req.headers.get("X-Mystery-Player"),body),{headers});
+      }catch(e){return Response.json({error:e.status?e.message:"Jeu temporairement indisponible."},{status:e.status||500,headers})}
+    }
     // Not routed by the public Worker: clients can only claim through a joined radio socket.
     if(req.method==="POST"&&(path==="/leaderboard-read"||path==="/leaderboard-claim")){
       const input=await req.json();
@@ -40,6 +61,11 @@ export class RadioRoom extends DurableObject {
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname.startsWith("/mystere-api/")){
+      // Same-origin API; no additional database binding or cross-origin access.
+      if(request.headers.get("Origin")&&request.headers.get("Origin")!==url.origin)return new Response("Forbidden",{status:403});
+      return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("mystery-competition-v1")).fetch(request);
+    }
     if(url.pathname==="/radio"){
       if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket required",{status:426});
       const room=url.searchParams.get("room");

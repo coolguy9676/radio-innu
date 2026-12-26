@@ -43,3 +43,16 @@ execute('closeVillage()');
 assert.equal(ids.get("villagePanel").hidden,true);
 assert.equal(sent.at(-1).type,"villageLeave");
 console.log("PASS : ouverture village, statut en ligne, message de position autorisé, expéditeur externe refusé, fermeture");
+
+execute('openMystery()');
+assert.equal(ids.get("mysteryPanel").hidden,false);
+assert.equal(ids.get("mysteryFrame").src,"Mystere-Maliotenam.html");
+execute('openVillage()');
+assert.equal(ids.get("mysteryPanel").hidden,true);
+assert.equal(ids.get("villagePanel").hidden,false);
+execute('openMystery()');
+assert.equal(ids.get("villagePanel").hidden,true);
+assert.equal(ids.get("mysteryPanel").hidden,false);
+execute('closeMystery()');
+assert.equal(ids.get("mysteryPanel").hidden,true);
+console.log("PASS : lancement et fermeture Mystère, alternance des jeux sans couper la radio");

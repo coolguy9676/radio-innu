@@ -159,3 +159,40 @@ MISE À JOUR 6 — CLASSEMENT COMMUNAUTAIRE
   Déconnecter puis reconnecter sur le même navigateur : score conservé.
   Tester aussi deux canaux différents (classement commun, voix séparées).
 - Tests unitaires locaux : node --test tests/*.test.mjs.
+
+MISE À JOUR 7 — MYSTÈRE MALIOTENAM
+=================================
+- Radio Innu propose deux jeux : Maliotenam Virtuel (V6) et Mystère Maliotenam.
+- « Ouvrir le jeu original » pointe vers
+  https://arno.fontaineshann.workers.dev/Mystere-Maliotenam
+  Le jeu original reste inchangé sur le site ARNO.
+- « Jouer ensemble » ouvre la copie compétition, sur Radio Innu, en gardant
+  la radio et le clavardage. Invite tes amis avec le bouton Inviter.
+- Chaque joueur enquête sur sa propre carte fictive de 96 maisons et
+  151 véhicules. Les règles, indices, fourrière, bonus de Dan et animations
+  du jeu original sont conservés. Les énigmes classées sont choisies par
+  le serveur. Le mode maître du jeu reste disponible dans le jeu original.
+- Top 10 partagé : nombre de véhicules interceptés (prioritaire), points,
+  puis durée. Le meilleur résultat personnel est conservé dès la première
+  réussite, même si la campagne n'est pas terminée. Le tableau des joueurs
+  actifs s'actualise environ toutes les 10 secondes. Ce mode est une
+  compétition parallèle, pas une carte coopérative ou une partie synchrone.
+- La partie et le record utilisent un identifiant privé aléatoire dans le
+  navigateur. Le pseudo et le résultat sont publics; pas de compte.
+  Un autre navigateur ou effacer ses données ne récupère pas l'ancien score.
+  Les scores locaux de l'ancien jeu ne sont pas importés (non vérifiables).
+- Le serveur valide le temps, les réponses, les tentatives et les points.
+  Les règles ne sont pas une protection anti-triche absolue (carte visible).
+- Garde le micro de Radio Innu actif, appuie sur T pour parler dans le jeu.
+  Le son du jeu est initialement coupé, pour ne pas gêner les conversations.
+- Pour déployer V7 : extraire le ZIP; dans le dépôt GitHub radio-innu
+  déjà connecté, téléverser TOUS les dossiers et fichiers, dont
+  public/Mystere-Maliotenam.html, public/index.html, src/mystery-core.mjs,
+  src/worker.mjs. Commit changes, build Cloudflare, actualiser Ctrl+F5.
+  Le Worker radio-innu et son binding RADIO_ROOM restent inchangés.
+- Vérifier V7 dans l'en-tête; inviter deux joueurs sur deux appareils ou
+  deux profils de navigateur. Chaque joueur démarre un défi, réussit une
+  énigme et vérifie les scores et la liste des joueurs dans les 10 secondes.
+  Recharger la page sur le même navigateur pour reprendre la campagne.
+- Tests unitaires et syntaxe locaux : node --test tests/*.test.mjs.
+  La publication et le test réel sur Cloudflare restent à faire.

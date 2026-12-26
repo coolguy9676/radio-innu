@@ -88,16 +88,23 @@ dialog{background:#2c231d;border:1px solid #a37b53;color:var(--white);border-rad
 .rank-panel summary{color:#ffe1a7;font-size:13px;font-weight:800;cursor:pointer}.rank-table-wrap{max-height:148px;overflow:auto;margin-top:5px}.rank-panel table{width:100%;border-collapse:collapse;font-size:12px}.rank-panel th,.rank-panel td{text-align:left;padding:5px 7px;border-bottom:1px solid #53685666}.rank-panel td:last-child,.rank-panel th:last-child{text-align:right;font-variant-numeric:tabular-nums}.rank-panel td:nth-child(2){overflow-wrap:anywhere}.rank-panel th{color:#b9cbbf;font-size:10px}.rank-panel small{color:#bbcabd;font-size:10px}.rank-panel .btn{margin-top:6px;padding:6px 9px;font-size:12px}
 @media(max-width:570px){.rank-panel{grid-template-columns:1fr;gap:8px}.rank-table-wrap{max-height:120px}}
 .village-panel:fullscreen .rank-panel{flex:none}
+
+#villageLaunch{margin-bottom:10px}.mystery-launch{background:linear-gradient(110deg,#344330,#372c20)}.mystery-launch .village-card-icon{background:#3d3221;border-color:#bc975d}.mystery-launch .village-open{background:#eac88b;color:#2d291e}.mystery-launch .original-link{color:#efd9b1;font-size:12px;font-weight:700;white-space:nowrap}
+#villageFrame,#mysteryFrame{min-width:0}#mysteryFrame{display:block;width:100%;height:clamp(690px,86vh,1100px);border:0;background:#101713}
+.village-mode #mysteryPanel{grid-row:1/span 2;grid-column:1}
+@media(max-width:1050px){.village-mode #mysteryPanel{grid-column:1;grid-row:auto}}
+@media(max-width:570px){.mystery-launch .original-link{margin-left:52px}.mystery-launch .village-open{margin-left:auto}}
 </style>
 </head>
 <body><main class="wrap">
-<header><div class="brand"><div class="emblem" aria-hidden="true">A</div><div><strong>ARNO DIVERTISSEMENT</strong><small>RévoluShann · Maliotenam · V6</small></div></div><div class="header-actions"><div class="celebrate"><button class="festive" id="music" aria-pressed="false" title="Musique du jour de l’an"><span aria-hidden="true">♫</span><span data-i="musicPlay">Musique du jour de l’an</span></button><a class="midi-link" id="downloadMidi" download="Nouvel-An-Radio-Innu.mid" href="data:audio/midi;base64,TVRoZAAAAAYAAAABAeBNVHJrAAAETgD/Ax5SYWRpbyBJbm51IC0gRmV0ZSBkdSBOb3V2ZWwgQW4A/1EDBrtYAP9YBAQCGAgAwAgAwSAAwgAAkENcAJErQoFagEMAFpBHUkiBKwCBEoBHABaQSlIAkjcxAJI7MQCSPjGBcII3AACCOwAAgj4AV4BKACGQTFJtgEwAC5BKUgCRMkKBWoBKABaQR1JIgTIAgRKARwAWkEVSAJI3MQCSOzEAkj4xgVqARQAWgjcAAII7AACCPgAAkEdSgVqARwAWkEhcAJEwQoI4gTAAD4BIACGQTFJtgEwAC5BPUgCSNzEAkjwxAJJAMYFagE8AFoI3AACCPAAAgkAAAJBMUoFagEwAFpBKUgCRN0KBWoBKABaQSFJIgTcAgRKASAAWkEdSAJI3MQCSPDEAkkAxgXCCNwAAgjwAAIJAAIFFgEcAK5BFXACRMkKBWoBFABaQSlJIgTIAgRKASgAWkE5SAJI5MQCSPjEAkkIxgVqATgAWgjkAAII+AACCQgAAkExSgVqATAAWkEpSAJE5QoI4gTkAD4BKACGQRVJtgEUAC5BIUgCSOTEAkj4xAJJCMYFagEgAFoI5AACCPgAAgkIAAJBKUoFagEoAFpBHXACRK0KCOIErAA+ARwAhkENSbYBDAAuQRVIAkjcxAJI7MQCSPjGBWoBFABaCNwAAgjsAAII+AACQR1KBWoBHABaQSlIAkTJCgjiBMgB9gEoAK5BDUgCSNzEAkjsxAJI+MYFwgjcAAII7AACCPgCBRYBDACuQTFwAkShCgVqATAAWkE9SSIEoAIESgE8AFpBTUgCSNzEAkjsxAJJAMYFagFMAFoI3AACCOwAAgkAAAJBRUoFagFEAFpBPUgCRL0KCOIEvAA+ATwAhkExSbYBMAAuQSlIAkjcxAJI7MQCSQDGBWoBKABaCNwAAgjsAAIJAAACQTFKBWoBMABaQT1wAkTBCgjiBMAAPgE8AIZBMUm2ATAALkEhSAJI3MQCSPDEAkkAxgVqASAAWgjcAAII8AACCQAAAkExSgVqATAAWkEpSAJE3QoFagEoAFpBIUkiBNwCBEoBIABaQRVIAkjcxAJI8MQCSQDGBcII3AACCPAAAgkAAgUWARQArkEpcAJEyQoFagEoAFpBOUkiBMgCBEoBOABaQUVIAkjkxAJI+MQCSQjGBcII5AACCPgAAgkIAV4BRACGQTlJtgE4AC5BMUgCROUKBWoBMABaQSlJIgTkAgRKASgAWkEhSAJI5MQCSPjEAkkIxgVqASAAWgjkAAII+AACCQgAAkEVSgVqARQAWkEdcAJErQoFagEcAFpBKUkiBKwCBEoBKABaQT1IAkjcxAJI7MQCSPjGBWoBPABaCNwAAgjsAAII+AACQTFKBWoBMABaQSlIAkTJCgVqASgAWkEdSSIEyAIESgEcAFpBDUgCSNzEAkjsxAJI+MYFwgjcAAII7AACCPgCBRYBDACv/LwA=" title="Télécharger la musique MIDI">MIDI ↓</a></div><div class="lang" aria-label="Langue / Language"><button id="langFr" aria-pressed="true">FR</button><button id="langEn" aria-pressed="false">EN</button></div></div></header>
+<header><div class="brand"><div class="emblem" aria-hidden="true">A</div><div><strong>ARNO DIVERTISSEMENT</strong><small>RévoluShann · Maliotenam · V7</small></div></div><div class="header-actions"><div class="celebrate"><button class="festive" id="music" aria-pressed="false" title="Musique du jour de l’an"><span aria-hidden="true">♫</span><span data-i="musicPlay">Musique du jour de l’an</span></button><a class="midi-link" id="downloadMidi" download="Nouvel-An-Radio-Innu.mid" href="data:audio/midi;base64,TVRoZAAAAAYAAAABAeBNVHJrAAAETgD/Ax5SYWRpbyBJbm51IC0gRmV0ZSBkdSBOb3V2ZWwgQW4A/1EDBrtYAP9YBAQCGAgAwAgAwSAAwgAAkENcAJErQoFagEMAFpBHUkiBKwCBEoBHABaQSlIAkjcxAJI7MQCSPjGBcII3AACCOwAAgj4AV4BKACGQTFJtgEwAC5BKUgCRMkKBWoBKABaQR1JIgTIAgRKARwAWkEVSAJI3MQCSOzEAkj4xgVqARQAWgjcAAII7AACCPgAAkEdSgVqARwAWkEhcAJEwQoI4gTAAD4BIACGQTFJtgEwAC5BPUgCSNzEAkjwxAJJAMYFagE8AFoI3AACCPAAAgkAAAJBMUoFagEwAFpBKUgCRN0KBWoBKABaQSFJIgTcAgRKASAAWkEdSAJI3MQCSPDEAkkAxgXCCNwAAgjwAAIJAAIFFgEcAK5BFXACRMkKBWoBFABaQSlJIgTIAgRKASgAWkE5SAJI5MQCSPjEAkkIxgVqATgAWgjkAAII+AACCQgAAkExSgVqATAAWkEpSAJE5QoI4gTkAD4BKACGQRVJtgEUAC5BIUgCSOTEAkj4xAJJCMYFagEgAFoI5AACCPgAAgkIAAJBKUoFagEoAFpBHXACRK0KCOIErAA+ARwAhkENSbYBDAAuQRVIAkjcxAJI7MQCSPjGBWoBFABaCNwAAgjsAAII+AACQR1KBWoBHABaQSlIAkTJCgjiBMgB9gEoAK5BDUgCSNzEAkjsxAJI+MYFwgjcAAII7AACCPgCBRYBDACuQTFwAkShCgVqATAAWkE9SSIEoAIESgE8AFpBTUgCSNzEAkjsxAJJAMYFagFMAFoI3AACCOwAAgkAAAJBRUoFagFEAFpBPUgCRL0KCOIEvAA+ATwAhkExSbYBMAAuQSlIAkjcxAJI7MQCSQDGBWoBKABaCNwAAgjsAAIJAAACQTFKBWoBMABaQT1wAkTBCgjiBMAAPgE8AIZBMUm2ATAALkEhSAJI3MQCSPDEAkkAxgVqASAAWgjcAAII8AACCQAAAkExSgVqATAAWkEpSAJE3QoFagEoAFpBIUkiBNwCBEoBIABaQRVIAkjcxAJI8MQCSQDGBcII3AACCPAAAgkAAgUWARQArkEpcAJEyQoFagEoAFpBOUkiBMgCBEoBOABaQUVIAkjkxAJI+MQCSQjGBcII5AACCPgAAgkIAV4BRACGQTlJtgE4AC5BMUgCROUKBWoBMABaQSlJIgTkAgRKASgAWkEhSAJI5MQCSPjEAkkIxgVqASAAWgjkAAII+AACCQgAAkEVSgVqARQAWkEdcAJErQoFagEcAFpBKUkiBKwCBEoBKABaQT1IAkjcxAJI7MQCSPjGBWoBPABaCNwAAgjsAAII+AACQTFKBWoBMABaQSlIAkTJCgVqASgAWkEdSSIEyAIESgEcAFpBDUgCSNzEAkjsxAJI+MYFwgjcAAII7AACCPgCBRYBDACv/LwA=" title="Télécharger la musique MIDI">MIDI ↓</a></div><div class="lang" aria-label="Langue / Language"><button id="langFr" aria-pressed="true">FR</button><button id="langEn" aria-pressed="false">EN</button></div></div></header>
 <div class="hero"><div><h1>Radio Innu<span style="color:var(--amber)">.</span></h1><p class="greeting">Ashtem Tepatshim</p><p class="sub" data-i="subtitle">Une fréquence pour se retrouver, se parler et rire ensemble.</p></div><div class="hero-symbol" aria-hidden="true"><div class="symbol-diamond"><i></i><b></b></div></div></div><div class="woven-band" aria-hidden="true"></div><section class="creators"><p><span data-i="createdBy">Créée par</span> <strong>Shann Fontaine</strong>, <span data-i="alias">alias</span> <strong class="signature">RévoluShann</strong> <span data-i="and">et</span> <strong>Arno</strong>, <span data-i="aiFriend">l’ami artificiellement intelligent.</span></p><span class="new-year" data-i="happyNewYear">✦ Bonne année !</span></section>
 <div class="village-launch" id="villageLaunch">
  <div class="village-card-icon" aria-hidden="true">🏡</div><div><h2>Maliotenam Virtuel</h2><p data-i="villageDesc">Objectif Million · maisons, véhicules, missions et rencontre entre joueurs.</p></div>
  <button class="village-open" id="villageToggle" aria-expanded="false" aria-controls="villagePanel" data-i="villageOpen">🎮 Entrer dans le village</button>
 </div>
-<div class="layout" id="mainLayout"><section class="village-panel" id="villagePanel" hidden>
+<div class="village-launch mystery-launch"><div class="village-card-icon" aria-hidden="true">🔎</div><div><h2>Mystère Maliotenam</h2><p>96 maisons, 151 véhicules · compétition et classement en ligne.</p><a class="original-link" href="https://arno.fontaineshann.workers.dev/Mystere-Maliotenam" target="_blank" rel="noopener">Ouvrir le jeu original ↗</a></div><button class="village-open" id="mysteryToggle" aria-expanded="false" aria-controls="mysteryPanel">🏆 Jouer ensemble</button></div>
+<div class="layout" id="mainLayout"><section class="village-panel" id="mysteryPanel" hidden><div class="village-toolbar"><div><h2>🔎 Mystère Maliotenam</h2><p>Compétition en ligne · compare tes véhicules avec tes amis · T pour parler.</p></div><div class="village-actions"><a class="btn" href="https://arno.fontaineshann.workers.dev/Mystere-Maliotenam" target="_blank" rel="noopener">Jeu original ↗</a><button class="btn" id="inviteMystery">🔗 Inviter</button><button class="btn" id="closeMystery">✕ Retour radio</button></div></div><iframe id="mysteryFrame" title="Mystère Maliotenam - compétition" loading="lazy"></iframe></section><section class="village-panel" id="villagePanel" hidden>
  <div class="village-toolbar"><div><h2>Maliotenam Virtuel</h2><p id="villageStatus" role="status">Mode solo · connecte-toi à la radio pour voir les autres joueurs.</p></div><div class="village-actions"><button class="btn" type="button" id="meetVillage" data-i="meetVillage">📍 Rendez-vous</button><button class="btn" type="button" id="inviteVillage" data-i="inviteVillage">🔗 Inviter</button><button class="btn" type="button" id="fullVillage" data-i="fullVillage">⛶ Agrandir</button><button class="btn" id="closeVillage" data-i="closeVillage">✕ Retour radio</button></div></div>
  <section class="rank-panel" aria-label="Classement communautaire"><div><h3>🪙 Défi de collecte</h3><div id="rankTotal" class="rank-money">— $</div><p id="rankStatus" role="status">Connecte-toi à la radio pour participer.</p><button class="btn" id="rankClaim" type="button" disabled>Ramasser (C)</button><p><small>1 000 $ virtuels par borne · Ton pseudo et tes gains de collecte sont publics, même en canal privé.</small></p></div><details open><summary>🏆 Classement général · Top 20</summary><div class="rank-table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Joueur</th><th scope="col">Argent ramassé</th></tr></thead><tbody id="rankRows"><tr><td colspan="3">Aucun score chargé.</td></tr></tbody></table></div><small>Défi commun sauvegardé sur le serveur, distinct de l'argent du jeu solo.</small></details></section>
  <iframe id="villageFrame" title="Maliotenam Virtuel — Objectif Million 3D" allow="fullscreen" loading="lazy"></iframe>
@@ -124,7 +131,7 @@ dialog{background:#2c231d;border:1px solid #a37b53;color:var(--white);border-rad
  <p class="sfx-status" id="sfxStatus">Connecte-toi pour utiliser les sons.</p>
 </section></div></aside></div>
 <div class="notes"><span data-i="privacy">Ta voix et tes messages sont partagés en direct dans le canal choisi. Les canaux 01 à 03 sont publics. Aucun enregistrement n’est prévu par ce serveur. Sois respectueux et évite de partager tes renseignements personnels.</span><details><summary data-i="settings">Paramètres du serveur</summary><label class="field"><span data-i="serverLabel">Adresse HTTPS du serveur radio (si hébergé séparément)</span><input id="server" type="url" placeholder="https://radio-innu.example.workers.dev"></label><span data-i="serverHint">Laisse vide si cette page est hébergée par le serveur radio. Le micro exige HTTPS ou localhost.</span></details></div>
-<footer><a href="https://arno.fontaineshann.workers.dev/" data-i="back">← Retour au site ARNO</a><span>ARNO × RÉVOLUSHANN · Radio Innu V6</span></footer>
+<footer><a href="https://arno.fontaineshann.workers.dev/" data-i="back">← Retour au site ARNO</a><span>ARNO × RÉVOLUSHANN · Radio Innu V7</span></footer>
 </main>
 <dialog id="privateDialog" aria-labelledby="privateTitle"><form id="privateForm">
  <div class="dialog-head"><h2 id="privateTitle" data-i="privateChannel">Canaux privés</h2><button class="close-dialog" type="button" id="closePrivate" aria-label="Fermer">×</button></div>
@@ -466,6 +473,7 @@ function renderVillageStatus(){
 function resetVillagePeers(){villagePlayers.clear();postVillage({type:"snapshot",players:[]});renderVillageStatus()}
 function syncVillageConfig(){postVillage({type:"config",active:villageOpen,connected:joined&&villageVersion>=1&&villageOpen,name:$("nick").value.trim()});renderVillageStatus();if(!rankLive()){rating=null;rankPending=false;clearTimeout(rankPendingTimer)}renderRank();if(rankLive())requestRanking()}
 function openVillage(){
+ if(mysteryOpen)closeMystery();
  if(villageOpen)return;villageOpen=true;$("villagePanel").hidden=false;
  document.querySelector(".wrap").classList.add("village-mode");$("villageToggle").setAttribute("aria-expanded","true");
  if(!villageLoaded){
@@ -481,6 +489,25 @@ function closeVillage(){
  villageOpen=false;resetVillagePeers();syncVillageConfig();$("villagePanel").hidden=true;
  document.querySelector(".wrap").classList.remove("village-mode");$("villageToggle").setAttribute("aria-expanded","false");$("villageToggle").focus();
 }
+let mysteryOpen=false;
+function openMystery(){
+ if(mysteryOpen)return;if(villageOpen)closeVillage();
+ mysteryOpen=true;$("mysteryPanel").hidden=false;document.querySelector(".wrap").classList.add("village-mode");
+ $("mysteryToggle").setAttribute("aria-expanded","true");
+ if(location.protocol==="https:"||location.hostname==="localhost")$("mysteryFrame").src="Mystere-Maliotenam.html";
+ else $("mysteryFrame").src="https://radio-innu.fontaineshann.workers.dev/Mystere-Maliotenam.html";
+ $("mysteryPanel").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function closeMystery(){
+ if(!mysteryOpen)return;if(villageTalk){villageTalk=false;stopTalk(true)}
+ mysteryOpen=false;$("mysteryFrame").src="about:blank";$("mysteryPanel").hidden=true;
+ document.querySelector(".wrap").classList.remove("village-mode");$("mysteryToggle").setAttribute("aria-expanded","false");$("mysteryToggle").focus();
+}
+$("mysteryToggle").onclick=openMystery;$("closeMystery").onclick=closeMystery;
+$("inviteMystery").onclick=async()=>{
+ const base=location.protocol==="https:"?location.origin:"https://radio-innu.fontaineshann.workers.dev";
+ const url=base+"/?mystere=1";try{await navigator.clipboard.writeText(url);$("inviteMystery").textContent="Lien copié !";setTimeout(()=>$("inviteMystery").textContent="🔗 Inviter",2200)}catch{window.prompt("Partage ce lien avec tes amis",url)}
+};
 $("villageToggle").onclick=openVillage;$("closeVillage").onclick=closeVillage;
 $("villageFrame").addEventListener("load",syncVillageConfig);
 $("meetVillage").onclick=()=>postVillage({type:"meet"});
@@ -490,6 +517,11 @@ $("inviteVillage").onclick=async()=>{
  const url=base+"/?village=1";try{await navigator.clipboard.writeText(url);$("inviteVillage").textContent=t("villageCopied");setTimeout(()=>{$("inviteVillage").textContent=t("inviteVillage")},2200)}catch{window.prompt(t("villageLink"),url)}
 };
 window.addEventListener("message",e=>{
+ if(mysteryOpen&&e.source===$("mysteryFrame").contentWindow&&e.origin===location.origin&&e.data?.source==="innu-mystery"&&e.data.type==="ptt"){
+  if(e.data.held===true&&joined&&stream&&!villageTalk){villageTalk=true;startTalk()}
+  else if(e.data.held===false&&villageTalk){villageTalk=false;stopTalk(true)}
+  return;
+ }
  if(e.source!==$("villageFrame").contentWindow||(villageTargetOrigin!=="*"&&e.origin!==villageTargetOrigin))return;
  const d=e.data;if(!d||d.source!=="innu-village")return;
  if(d.type==="ready"){syncVillageConfig();return}
@@ -509,5 +541,5 @@ window.addEventListener("message",e=>{
 setInterval(()=>{if(!villageOpen)return;const now=Date.now();for(const [id,v] of villagePlayers)if(now-v.seen>18000){villagePlayers.delete(id);postVillage({type:"remove",id})}renderVillageStatus()},2000);
 
 setLang("fr");
-if(EMBEDDED_VILLAGE||new URLSearchParams(location.search).get("village")==="1")openVillage();
+if(new URLSearchParams(location.search).get("mystere")==="1")openMystery();else if(EMBEDDED_VILLAGE||new URLSearchParams(location.search).get("village")==="1")openVillage();
 </script></body></html>
