@@ -3,6 +3,15 @@ const TX_LIMIT=45000;
 const ROOM_LIMIT=28;
 const FRAME_SIZE=3200;
 const clean=(v,max)=>typeof v==="string"?v.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max):"";
+// Each valid four-digit PIN maps to a separate room, including leading zeroes.
+export function privateRoomKey(value){return typeof value==="string"&&/^\d{4}$/.test(value)?"private:"+value:null}
+export function checkPrivateRate(previous,now){
+  const WINDOW=60000,MAX=8;
+  const state=previous&&now-previous.start<WINDOW?{...previous}:{start:now,count:0};
+  if(state.count>=MAX)return {allowed:false,state};
+  state.count++;
+  return {allowed:true,state};
+}
 export class Room {
   constructor(ctx){this.ctx=ctx;this.rate=new WeakMap()}
   meta(socket){return socket.deserializeAttachment()||{}}
@@ -51,6 +60,12 @@ export class Room {
       }
       case "stop":
         if(m.txUntil){socket.serializeAttachment({...m,txUntil:0});this.publish()}break;
+      case "cheers":{
+        const now=Date.now();if(m.lastCheers&&now-m.lastCheers<3000)return;
+        socket.serializeAttachment({...m,lastCheers:now});
+        for(const peer of this.members(socket))this.send(peer,{type:"cheers",name:m.name});
+        break;
+      }
       case "chat":{
         const text=clean(data.text,180);if(!text||!this.allow(socket,"chat",2))return;
         for(const peer of this.members())this.send(peer,{type:"chat",name:m.name,text});break;

@@ -1,9 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
-import { Room } from "./room-core.mjs";
+import { Room, privateRoomKey, checkPrivateRate } from "./room-core.mjs";
 
 export class RadioRoom extends DurableObject {
   constructor(ctx,env){super(ctx,env);this.room=new Room(ctx)}
-  fetch(req){return this.room.fetch(req)}
+  async fetch(req){
+    // Only the outer Worker can route here; browser requests never reach this path.
+    if(new URL(req.url).pathname==="/private-attempt"&&req.method==="POST"){
+      const allowed=await this.ctx.storage.transaction(async tx=>{
+        const previous=await tx.get("rate");
+        const result=checkPrivateRate(previous,Date.now());
+        if(result.allowed)await tx.put("rate",result.state);
+        return result.allowed;
+      });
+      return new Response(null,{status:allowed?204:429});
+    }
+    return this.room.fetch(req);
+  }
   webSocketMessage(socket,message){this.room.message(socket,message)}
   webSocketClose(socket,code,reason){this.room.close(socket);try{socket.close(code===1006?1011:code,reason)}catch{}}
   webSocketError(socket){this.room.close(socket);try{socket.close(1011,"Connection error")}catch{}}
@@ -14,8 +26,17 @@ export default {
     if(url.pathname==="/radio"){
       if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket required",{status:426});
       const room=url.searchParams.get("room");
-      if(!["innu","fr","en"].includes(room))return new Response("Unknown channel",{status:400});
-      return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName(room)).fetch(request);
+      let key=room;
+      if(room==="private"){
+        key=privateRoomKey(url.searchParams.get("code"));
+        if(!key)return new Response("Four digits required",{status:400});
+        // Rate limit PIN-room connection attempts per connecting IP. No PIN list is exposed.
+        const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+        const limiter=env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("private-rate:"+ip));
+        const allowed=await limiter.fetch("https://internal/private-attempt",{method:"POST"});
+        if(allowed.status!==204)return new Response("Too many private room connections; retry in one minute",{status:429});
+      }else if(!["innu","fr","en"].includes(room))return new Response("Unknown channel",{status:400});
+      return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName(key)).fetch(request);
     }
     return env.ASSETS.fetch(request);
   }

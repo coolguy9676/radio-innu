@@ -44,3 +44,27 @@ LIMITES
 Aucun compte ou modérateur : les canaux sont publics. Les limites et
 les coûts de Cloudflare dépendent du forfait et du trafic; surveiller le tableau
 de bord avant une ouverture au grand public.
+
+MISE À JOUR 2 — CANAUX PRIVÉS ET NOUVEL AN
+===========================================
+- Plusieurs canaux privés : choisissez un code à exactement quatre chiffres
+  et partagez-le avec les invités. Les mêmes codes rejoignent le même canal.
+  Aucun annuaire de canaux privés. Les tentatives sont limitées par adresse IP.
+  Le code est une protection simple, pas une authentification forte, et
+  ne garantit pas une confidentialité de bout en bout. Évitez les échanges sensibles.
+- Bouton Musique : air original du Nouvel An, lecture locale avec synthèse.
+  Le véritable fichier MIDI Nouvel-An-Radio-Innu.mid est aussi fourni.
+- Bouton Santé : deux tintements de verre; transmis aux autres participants
+  du même canal si connecté. Limité à un toast par trois secondes.
+- La page présente les deux créateurs, Shann Fontaine alias RévoluShann et Arno.
+
+METTRE À JOUR LE WORKER RADIO-INNU DÉJÀ DÉPLOYÉ
+1. Décompresser ce nouveau ZIP.
+2. Aller au dépôt GitHub radio-innu existant, cliquer Add file > Upload files.
+3. Glisser les NOUVEAUX dossiers public, src, tests et les fichiers du ZIP
+   (contenu du dossier, pas le dossier parent ni le ZIP). Laisser README.md
+   existant en place. Confirmer les remplacements, puis Commit changes.
+4. Cloudflare Workers Builds redéploie automatiquement la branche main.
+   Le nom du Worker et le binding RADIO_ROOM restent inchangés.
+5. Après réussite du build, ouvrir la même adresse publique et rafraîchir.
+6. Tester sur deux appareils : même PIN, puis PIN différent, et bouton Santé.
