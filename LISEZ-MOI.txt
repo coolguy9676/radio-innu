@@ -68,3 +68,34 @@ METTRE À JOUR LE WORKER RADIO-INNU DÉJÀ DÉPLOYÉ
    Le nom du Worker et le binding RADIO_ROOM restent inchangés.
 5. Après réussite du build, ouvrir la même adresse publique et rafraîchir.
 6. Tester sur deux appareils : même PIN, puis PIN différent, et bouton Santé.
+
+MISE À JOUR 3 — SONS COMIQUES / ANTI-FLOOD
+=========================================
+- 🍺 Santé déplacé à côté du champ de clavardage.
+- Rire cartoon, canard, boing, klaxon, applaudissements et prout.
+- Sept effets partagés dans le canal; seul le premier est accepté toutes les
+  30 secondes PAR CANAL, même si plusieurs personnes essaient. Le délai
+  persiste lors de la reconnexion du serveur. Les transmissions vocales ont
+  priorité, donc aucun effet ne commence pendant qu'une personne parle.
+- Compteur et barre de disponibilité, contrôle local pour couper uniquement
+  les effets sans couper les voix. Musique MIDI et canaux privés conservés.
+- Version V3 visible dans l'en-tête pour confirmer que la page a changé.
+
+DÉPLOIEMENT V3
+Réutilise le dépôt GitHub radio-innu déjà connecté à Cloudflare.
+Téléverse le CONTENU du ZIP dans la racine du dépôt (pas le dossier parent)
+et confirme Commit changes. Vérifie notamment que public/index.html,
+src/room-core.mjs et src/worker.mjs ont été remplacés. Ne crée pas un Worker
+supplémentaire. Attends le build Cloudflare, puis actualise la page.
+Si une ancienne page est en cache, utilise Ctrl+F5 sur le PC.
+Les appareils doivent actualiser la page pour voir les nouveaux boutons.
+
+MISE À JOUR 4 — PORTE ROUILLÉE À L'ARRIVÉE
+=========================================
+Quand un participant entre, les autres membres du même canal voient son
+nom dans le clavardage et entendent un grincement métallique de porte.
+Le son d'entrée ne se joue pas pendant une transmission et est limité
+à une fois toutes les 8 secondes par canal. Le bouton « Effets » le coupe
+aussi. Le délai de 30 secondes des sons manuels demeure inchangé.
+Déploie via le même dépôt GitHub : remplace notamment public/index.html
+et src/room-core.mjs. Radio Innu V4 apparaît en haut de la page.

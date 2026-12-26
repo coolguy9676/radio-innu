@@ -39,16 +39,75 @@ let limit=null;
 for(let i=0;i<8;i++){let r=checkPrivateRate(limit,1000+i);assert.equal(r.allowed,true);limit=r.state}
 assert.equal(checkPrivateRate(limit,1010).allowed,false);
 assert.equal(checkPrivateRate(limit,61001).allowed,true);
-// Separate private-room instances never see each other's activity.
-const makeRoom=()=>{const ss=[];return new Room({getWebSockets:()=>ss,acceptWebSocket:s=>ss.push(s)})};
-const pinA=makeRoom(),pinB=makeRoom(),pinAUser=new Socket(),pinASecond=new Socket(),pinBUser=new Socket();
-for(const [r,sock,name] of [[pinA,pinAUser,"Shann"],[pinA,pinASecond,"Arno"],[pinB,pinBUser,"Guest"]]){r.accept(sock);r.message(sock,JSON.stringify({type:"join",name}))}
-assert.equal(pinA.snapshot().people.length,2);assert.equal(pinB.snapshot().people.length,1);
-const beforeB=pinBUser.messages.length;
-pinA.message(pinAUser,JSON.stringify({type:"cheers"}));
-assert.deepEqual(pinASecond.messages.at(-1),{type:"cheers",name:"Shann"});
-assert.equal(pinBUser.messages.length,beforeB);
-const beforeA=pinASecond.messages.length;
-pinA.message(pinAUser,JSON.stringify({type:"cheers"}));
-assert.equal(pinASecond.messages.length,beforeA);
-console.log("PASS : PIN à 4 chiffres, salons privés séparés, limitation des tentatives, effet Santé limité au canal");
+// Mock persistence and atomic transactions, like the channel's Durable Object.
+function makeState(){
+ const sockets=[],data=new Map();let queue=Promise.resolve();
+ const storage={get:async k=>data.get(k),put:async(k,v)=>{data.set(k,v)},transaction(fn){const pending=queue.then(()=>fn(storage));queue=pending.catch(()=>{});return pending}};
+ return {storage,getWebSockets:()=>sockets,acceptWebSocket:s=>sockets.push(s)};
+}
+let clock=100000;
+const actualNow=Date.now;Date.now=()=>clock;
+try{
+ const stateA=makeState(),stateB=makeState();
+ let pinA=new Room(stateA);const pinB=new Room(stateB);
+ const join=async(r,name)=>{const s=new Socket();r.accept(s);await r.message(s,JSON.stringify({type:"join",name,protocol:3}));return s};
+ const a=await join(pinA,"Shann"),b=await join(pinA,"Arno"),c=await join(pinB,"Guest");
+ const post=(r,s,data)=>r.message(s,JSON.stringify(data));
+ assert.equal(pinA.snapshot().people.length,2);assert.equal(pinB.snapshot().people.length,1);
+ const cBefore=c.messages.length;
+ await Promise.all([post(pinA,a,{type:"sfx",effect:"cheers"}),post(pinA,b,{type:"sfx",effect:"duck"})]);
+ assert.equal(a.messages.filter(m=>m.type==="sfx").length,1);
+ assert.equal(b.messages.filter(m=>m.type==="sfx").length,1);
+ assert.equal(a.messages.find(m=>m.type==="sfx").remainingMs,30000);
+ assert.equal(c.messages.length,cBefore);
+ // Hibernation / reconnect cannot clear the shared cooldown.
+ pinA=new Room(stateA);
+ const newcomer=await join(pinA,"Nouveau");
+ assert.equal(newcomer.messages.at(-1).remainingMs,30000);
+ await post(pinA,newcomer,{type:"sfx",effect:"horn"});
+ assert.equal(newcomer.messages.at(-1).reason,"cooldown");
+ clock+=29999;await post(pinA,b,{type:"sfx",effect:"laugh"});
+ assert.equal(b.messages.at(-1).remainingMs,1);
+ clock+=1;
+ await post(pinA,b,{type:"ptt"});
+ await post(pinA,a,{type:"sfx",effect:"applause"});
+ assert.equal(a.messages.at(-1).reason,"busy");
+ await post(pinA,b,{type:"stop"});
+ await post(pinA,a,{type:"sfx",effect:"unknown"});
+ assert.equal(a.messages.at(-1).reason,"invalid");
+ await post(pinA,a,{type:"sfx",effect:"boing"});
+ assert.equal(b.messages.at(-1).effect,"boing");
+ // The second channel has its own separate cooldown.
+ await post(pinB,c,{type:"sfx",effect:"fart"});
+ assert.equal(c.messages.at(-1).effect,"fart");
+ // Older clients cannot bypass the new cooldown with the old cheers command.
+ await post(pinA,b,{type:"cheers"});
+ assert.equal(b.messages.at(-1).reason,"cooldown");
+}finally{Date.now=actualNow}
+console.log("PASS : canaux privés, sons séparés, anti-flood 30 s partagé et persistant, PTT prioritaire, ancien bouton limité");
+// V4 entrance alert to listeners, independent of the manual 30s soundboard.
+clock=500000;Date.now=()=>clock;
+try{
+ const state=makeState(),anotherState=makeState();
+ let r=new Room(state);const other=new Room(anotherState);
+ const join4=async(room,name)=>{const s=new Socket();room.accept(s);await room.message(s,JSON.stringify({type:"join",name,protocol:4}));return s};
+ const a=await join4(r,"Shann"),outside=await join4(other,"Autre canal");
+ assert.equal(a.messages.some(m=>m.type==="arrival"),false);
+ const b=await join4(r,"Arno");
+ assert.deepEqual(a.messages.at(-1),{type:"arrival",name:"Arno",play:true});
+ assert.equal(b.messages.some(m=>m.type==="arrival"),false);
+ const c=await join4(r,"Invité");
+ assert.deepEqual(a.messages.at(-1),{type:"arrival",name:"Invité",play:false});
+ assert.equal(outside.messages.some(m=>m.type==="arrival"),false);
+ // Rebuilding the handler preserves anti-flood across hibernation.
+ r=new Room(state);clock+=8000;
+ await r.message(a,JSON.stringify({type:"ptt"}));
+ await join4(r,"Pendant la parole");
+ assert.equal(a.messages.at(-1).play,false);
+ await r.message(a,JSON.stringify({type:"stop"}));
+ await join4(r,"Après la parole");
+ assert.equal(a.messages.at(-1).play,true);
+ await r.message(b,JSON.stringify({type:"sfx",effect:"cheers"}));
+ assert.equal(a.messages.at(-1).effect,"cheers");
+}finally{Date.now=actualNow}
+console.log("PASS : porte d'arrivée isolée au canal, anti-flood de 8 s, silence pendant la parole et indépendance du délai manuel");

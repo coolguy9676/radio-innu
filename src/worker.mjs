@@ -16,7 +16,7 @@ export class RadioRoom extends DurableObject {
     }
     return this.room.fetch(req);
   }
-  webSocketMessage(socket,message){this.room.message(socket,message)}
+  webSocketMessage(socket,message){return this.room.message(socket,message)}
   webSocketClose(socket,code,reason){this.room.close(socket);try{socket.close(code===1006?1011:code,reason)}catch{}}
   webSocketError(socket){this.room.close(socket);try{socket.close(1011,"Connection error")}catch{}}
 }

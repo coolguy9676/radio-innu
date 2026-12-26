@@ -2,6 +2,8 @@ const MAX_PEOPLE=24;
 const TX_LIMIT=45000;
 const ROOM_LIMIT=28;
 const FRAME_SIZE=3200;
+const SOUND_COOLDOWN=30000;
+export const SOUND_IDS=new Set(["cheers","laugh","duck","boing","horn","applause","fart"]);
 const clean=(v,max)=>typeof v==="string"?v.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max):"";
 // Each valid four-digit PIN maps to a separate room, including leading zeroes.
 export function privateRoomKey(value){return typeof value==="string"&&/^\d{4}$/.test(value)?"private:"+value:null}
@@ -33,6 +35,51 @@ export class Room {
     let c=counters[type];if(!c||now-c.start>=1000)c=counters[type]={start:now,count:0};
     c.count++;return c.count<=limit;
   }
+  async arrived(socket){
+    const recipients=this.members(socket).filter(peer=>this.meta(peer).protocol>=4);
+    if(!recipients.length)return;
+    // Arrival alert is separate from the shared manual soundboard cooldown.
+    // Repeated connections cannot trigger more than one door sound every 8 seconds.
+    let play=false;
+    if(!this.active()){
+      play=await this.ctx.storage.transaction(async tx=>{
+        const now=Date.now(),until=Number(await tx.get("arrivalUntil"))||0;
+        if(until>now||this.active())return false;
+        await tx.put("arrivalUntil",now+8000);
+        return true;
+      });
+    }
+    const name=this.meta(socket).name;
+    for(const peer of recipients)this.send(peer,{type:"arrival",name,play});
+  }
+  async finishJoin(socket,protocol){
+    if(protocol>=3)await this.soundStatus(socket);
+    await this.arrived(socket);
+  }
+  async soundStatus(socket,reason=""){
+    const until=Number(await this.ctx.storage.get("soundUntil"))||0;
+    this.send(socket,{type:"sfxStatus",remainingMs:Math.max(0,until-Date.now()),reason});
+  }
+  async sound(socket,effect){
+    if(!SOUND_IDS.has(effect))return this.soundStatus(socket,"invalid");
+    if(this.active())return this.soundStatus(socket,"busy");
+    // Shared per-channel cooldown, persisted in storage across hibernation and reconnection.
+    const result=await this.ctx.storage.transaction(async tx=>{
+      const now=Date.now();
+      const until=Number(await tx.get("soundUntil"))||0;
+      if(until>now)return {remainingMs:until-now,reason:"cooldown"};
+      if(this.active())return {remainingMs:0,reason:"busy"};
+      const next=now+SOUND_COOLDOWN;
+      await tx.put("soundUntil",next);
+      return {remainingMs:SOUND_COOLDOWN,accepted:true};
+    });
+    if(!result.accepted){this.send(socket,{type:"sfxStatus",...result});return}
+    const name=this.meta(socket).name;
+    for(const peer of this.members()){
+      if(this.meta(peer).protocol>=3)this.send(peer,{type:"sfx",effect,name,remainingMs:result.remainingMs});
+      else if(effect==="cheers"&&peer!==socket)this.send(peer,{type:"cheers",name});
+    }
+  }
   message(socket,message){
     const m=this.meta(socket);
     if(message instanceof ArrayBuffer){
@@ -47,11 +94,11 @@ export class Room {
       const name=clean(data.name,24);
       if(!name){this.send(socket,{type:"error",code:"name"});socket.close(1008,"Name required");return}
       if(this.members().length>=MAX_PEOPLE){this.send(socket,{type:"error",code:"full"});socket.close(1013,"Channel full");return}
-      socket.serializeAttachment({...m,name});this.send(socket,{type:"welcome",id:m.id});this.publish();return;
+      const protocol=Number(data.protocol)===4?4:Number(data.protocol)===3?3:2;socket.serializeAttachment({...m,name,protocol});this.send(socket,{type:"welcome",id:m.id,soundboardVersion:3,arrivalVersion:1});this.publish();return this.finishJoin(socket,protocol);
     }
     if(!m.name)return;
     switch(data.type){
-      case "ping":this.send(socket,this.snapshot());break;
+      case "ping":this.send(socket,this.snapshot());if(m.protocol>=3)return this.soundStatus(socket);break;
       case "ptt":{
         const active=this.active();
         if(active&&active!==socket){this.send(socket,{type:"busy"});return}
@@ -60,12 +107,8 @@ export class Room {
       }
       case "stop":
         if(m.txUntil){socket.serializeAttachment({...m,txUntil:0});this.publish()}break;
-      case "cheers":{
-        const now=Date.now();if(m.lastCheers&&now-m.lastCheers<3000)return;
-        socket.serializeAttachment({...m,lastCheers:now});
-        for(const peer of this.members(socket))this.send(peer,{type:"cheers",name:m.name});
-        break;
-      }
+      case "cheers":return this.sound(socket,"cheers"); // Legacy clients also obey the shared cooldown.
+      case "sfx":return this.sound(socket,data.effect);
       case "chat":{
         const text=clean(data.text,180);if(!text||!this.allow(socket,"chat",2))return;
         for(const peer of this.members())this.send(peer,{type:"chat",name:m.name,text});break;
