@@ -111,3 +111,33 @@ try{
  assert.equal(a.messages.at(-1).effect,"cheers");
 }finally{Date.now=actualNow}
 console.log("PASS : porte d'arrivée isolée au canal, anti-flood de 8 s, silence pendant la parole et indépendance du délai manuel");
+// V5 live village: the game sends only a validated position, direction and model.
+import {normalizeVillagePose} from "../src/room-core.mjs";
+assert.equal(normalizeVillagePose({x:-1,y:20,angle:0,vehicle:10}),null);
+assert.equal(normalizeVillagePose({x:20,y:20,angle:0,vehicle:99}),null);
+assert.equal(normalizeVillagePose({x:20,y:20,angle:Infinity,vehicle:0}),null);
+assert.equal(normalizeVillagePose({x:20,y:20,angle:0,vehicle:10}).vehicle,10);
+clock=800000;Date.now=()=>clock;
+try{
+ const state=makeState(),other=makeState();
+ let r=new Room(state);const or=new Room(other);
+ async function join5(room,name){const s=new Socket();room.accept(s);await room.message(s,JSON.stringify({type:"join",name,protocol:5}));return s}
+ const a=await join5(r,"Shann"),b=await join5(r,"Arno"),silent=await join5(r,"Radio seulement"),elsewhere=await join5(or,"Autre canal");
+ function pose(r,p,x,y,vehicle=10){r.message(p,JSON.stringify({type:"villagePose",x,y,angle:0.7,vehicle}))}
+ function events(s){return s.messages.filter(m=>m.type?.startsWith("village"))}
+ pose(r,a,100,200);assert.deepEqual(events(a).at(-1),{type:"villageSnapshot",players:[]});
+ assert.equal(events(b).length,0);
+ pose(r,b,105,220,0);assert.equal(events(b).at(-1).players[0].name,"Shann");
+ assert.equal(events(a).at(-1).player.name,"Arno");
+ assert.equal(events(a).at(-1).player.vehicle,0);
+ assert.equal(events(silent).length,0);assert.equal(events(elsewhere).length,0);
+ clock+=1200;pose(r,b,120,220,2);assert.equal(events(a).at(-1).player.x,120);
+ // DO re-instantiation keeps current positions in its socket attachments.
+ r=new Room(state);clock+=1000;pose(r,a,105,201);assert.equal(events(b).at(-1).player.x,105);
+ // Reject invalid position and arbitrary garage model.
+ const count=events(a).length;pose(r,b,4000,220,99);assert.equal(events(a).length,count);
+ r.message(b,JSON.stringify({type:"villageLeave"}));assert.equal(events(a).at(-1).type,"villageRemove");
+ clock+=1000;pose(r,b,125,222,2);assert.equal(events(a).at(-1).type,"villagePeer");
+ b.close();r.close(b);assert.equal(events(a).at(-1).type,"villageRemove");
+}finally{Date.now=actualNow}
+console.log("PASS : village V5, présence par canal, coordonnées validées, véhicules visibles, mode radio seul et départ");

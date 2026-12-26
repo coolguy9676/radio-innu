@@ -1,3 +1,4 @@
+import {validPlayerKey} from "./leaderboard-core.mjs";
 const MAX_PEOPLE=24;
 const TX_LIMIT=45000;
 const ROOM_LIMIT=28;
@@ -14,8 +15,15 @@ export function checkPrivateRate(previous,now){
   state.count++;
   return {allowed:true,state};
 }
+// Village presence contains only in-game coordinates and a garage vehicle ID.
+export function normalizeVillagePose(data,now=Date.now()){
+  if(!data||typeof data!=="object")return null;
+  const {x,y,angle,vehicle}=data;
+  if(![x,y,angle].every(Number.isFinite)||x<0||x>3300||y<0||y>2200||!Number.isInteger(vehicle)||vehicle<0||vehicle>10)return null;
+  return {x:Math.round(x*10)/10,y:Math.round(y*10)/10,angle:Math.atan2(Math.sin(angle),Math.cos(angle)),vehicle,at:now};
+}
 export class Room {
-  constructor(ctx){this.ctx=ctx;this.rate=new WeakMap()}
+  constructor(ctx,rankingRequest=null){this.ctx=ctx;this.rate=new WeakMap();this.rankingRequest=rankingRequest}
   meta(socket){return socket.deserializeAttachment()||{}}
   send(socket,data){try{if(socket.readyState===1)socket.send(typeof data==="string"||data instanceof ArrayBuffer?data:JSON.stringify(data))}catch{}}
   sockets(exclude){return this.ctx.getWebSockets().filter(s=>s!==exclude&&s.readyState===1)}
@@ -34,6 +42,39 @@ export class Room {
     if(!counters){counters={};this.rate.set(socket,counters)}
     let c=counters[type];if(!c||now-c.start>=1000)c=counters[type]={start:now,count:0};
     c.count++;return c.count<=limit;
+  }
+  villageMembers(exclude){
+    const now=Date.now();
+    return this.members(exclude).filter(s=>{const m=this.meta(s);return m.protocol>=5&&m.village&&now-m.village.at<16000});
+  }
+  villagePeer(socket){
+    const m=this.meta(socket);
+    return {id:m.id,name:m.name,...m.village};
+  }
+  villageMove(socket,data){
+    const m=this.meta(socket);
+    if(m.protocol<5||!this.allow(socket,"village",2))return;
+    const pose=normalizeVillagePose(data);
+    if(!pose)return;
+    const entering=!m.village||Date.now()-m.village.at>=16000;
+    socket.serializeAttachment({...m,village:pose});
+    if(entering)this.send(socket,{type:"villageSnapshot",players:this.villageMembers(socket).map(s=>this.villagePeer(s))});
+    const event={type:"villagePeer",player:this.villagePeer(socket)};
+    for(const peer of this.villageMembers(socket))this.send(peer,event);
+  }
+  async ranking(socket,action){
+    const m=this.meta(socket);
+    if(m.protocol<6||!m.playerKey||!this.rankingRequest||!this.allow(socket,"ranking",2))return;
+    try{
+      const result=await this.rankingRequest(action,{key:m.playerKey,name:m.name,pose:m.village});
+      if(this.meta(socket).playerKey===m.playerKey)this.send(socket,result);
+    }catch{this.send(socket,{type:"ranking",result:"unavailable"})}
+  }
+  villageLeave(socket){
+    const m=this.meta(socket);
+    if(!m.village)return;
+    const {village,...rest}=m;socket.serializeAttachment(rest);
+    for(const peer of this.villageMembers(socket))this.send(peer,{type:"villageRemove",id:m.id});
   }
   async arrived(socket){
     const recipients=this.members(socket).filter(peer=>this.meta(peer).protocol>=4);
@@ -94,7 +135,7 @@ export class Room {
       const name=clean(data.name,24);
       if(!name){this.send(socket,{type:"error",code:"name"});socket.close(1008,"Name required");return}
       if(this.members().length>=MAX_PEOPLE){this.send(socket,{type:"error",code:"full"});socket.close(1013,"Channel full");return}
-      const protocol=Number(data.protocol)===4?4:Number(data.protocol)===3?3:2;socket.serializeAttachment({...m,name,protocol});this.send(socket,{type:"welcome",id:m.id,soundboardVersion:3,arrivalVersion:1});this.publish();return this.finishJoin(socket,protocol);
+      const protocol=Number(data.protocol)===6?6:Number(data.protocol)===5?5:Number(data.protocol)===4?4:Number(data.protocol)===3?3:2;socket.serializeAttachment({...m,name,protocol,playerKey:protocol>=6&&validPlayerKey(data.playerKey)?data.playerKey.toLowerCase():null});this.send(socket,{type:"welcome",id:m.id,soundboardVersion:3,arrivalVersion:1,villageVersion:1,rankingVersion:this.rankingRequest?1:0});this.publish();return this.finishJoin(socket,protocol);
     }
     if(!m.name)return;
     switch(data.type){
@@ -107,6 +148,10 @@ export class Room {
       }
       case "stop":
         if(m.txUntil){socket.serializeAttachment({...m,txUntil:0});this.publish()}break;
+      case "villagePose":this.villageMove(socket,data);break;
+      case "villageLeave":this.villageLeave(socket);break;
+      case "rankingRead":return this.ranking(socket,"read");
+      case "rankingClaim":return this.ranking(socket,"claim");
       case "cheers":return this.sound(socket,"cheers"); // Legacy clients also obey the shared cooldown.
       case "sfx":return this.sound(socket,data.effect);
       case "chat":{
@@ -115,5 +160,5 @@ export class Room {
       }
     }
   }
-  close(socket){this.rate.delete(socket);this.publish(socket)}
+  close(socket){this.rate.delete(socket);const m=this.meta(socket);if(m.village)for(const peer of this.villageMembers(socket))this.send(peer,{type:"villageRemove",id:m.id});this.publish(socket)}
 }

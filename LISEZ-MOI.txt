@@ -99,3 +99,63 @@ Le son d'entrée ne se joue pas pendant une transmission et est limité
 aussi. Le délai de 30 secondes des sons manuels demeure inchangé.
 Déploie via le même dépôt GitHub : remplace notamment public/index.html
 et src/room-core.mjs. Radio Innu V4 apparaît en haut de la page.
+
+MISE À JOUR 5 — MALIOTENAM VIRTUEL
+==================================
+Le jeu original RévoluShann Objectif Million Mani-Utenam 3D est repris
+sans supprimer ses missions, sa carte, son garage ni ses achats de
+propriétés. Une nouvelle copie est intégrée à la radio; l'original
+reste intact.
+
+- Clique sur « Entrer dans le village » depuis Radio Innu.
+- En mode solo : jeu, missions, maisons, véhicules et progression virtuelle.
+- Connecte-toi à la radio puis entre dans le village pour voir les autres
+  joueurs du même canal. Ils apparaissent avec leur nom et leur véhicule.
+- Le repère turquoise « Place Radio Innu » est un rendez-vous fictif.
+- WASD/flèches : déplacement. E : interaction. Espace : journal. T :
+  pousser pour parler (après activation du micro côté radio).
+- Le bouton Inviter copie un lien ouvrant directement le village.
+- La radio, les messages, les sons et les canaux privés restent accessibles.
+- Argent et propriétés restent locaux au navigateur/appareil; ils ne sont
+  pas partagés entre joueurs et n'ont aucune valeur réelle. Seules les
+  coordonnées du monde virtuel et le modèle de véhicule sont synchronisés.
+
+DÉPLOIEMENT / TEST
+Utilise toujours le même dépôt GitHub radio-innu et le même Worker.
+Décompresse le ZIP V5. Glisse tous les fichiers et dossiers directement
+à la racine du dépôt, en particulier public/index.html,
+public/REVOLUSHANN-MILLION.html, et src/room-core.mjs. Commit changes.
+Attends le build Cloudflare et actualise la page (Ctrl+F5).
+Ouvre le village avec deux appareils connectés au même canal. Vérifie
+que chacun voit le véhicule de l'autre et teste T pour parler.
+Les deux doivent utiliser la version V5. Un serveur plus ancien
+permet le jeu solo, mais pas la présence multijoueur.
+
+MISE À JOUR 6 — CLASSEMENT COMMUNAUTAIRE
+======================================
+- Le village multijoueur et la radio restent dans le même canal.
+- Connecte-toi, entre dans le village, suis la borne dorée puis appuie
+  sur C ou clique Ramasser près de la borne. Chaque collecte confirmée
+  rapporte 1 000 $ virtuels au classement, tous canaux confondus.
+- Les 20 meilleurs scores, les gains personnels et la progression du
+  parcours sont persistés dans un Durable Object Cloudflare. Les
+  missions, maisons, voitures et l'argent du jeu original restent locaux.
+- Ton pseudo du moment et tes gains de collecte sont publics sur le
+  classement, même si tu joues dans un canal privé. Aucun PIN n'est publié.
+- Le score est associé à un identifiant aléatoire privé du navigateur.
+  Même navigateur = même progression; effacer les données du navigateur
+  ou changer d'appareil ne récupère pas automatiquement l'ancien score.
+  Pas de compte, de prix réel ou de transfert d'argent.
+- Le serveur impose les bornes dans un ordre déterminé, la distance
+  et 10 secondes minimum entre collectes; le client ne fixe pas le montant.
+  C'est un prototype communautaire, pas un système anti-triche inviolable :
+  la position du véhicule reste fournie par le navigateur.
+- Décompresser le ZIP, téléverser TOUS les fichiers/dossiers dans le
+  dépôt GitHub radio-innu existant, incluant src/leaderboard-core.mjs.
+  Commit changes; attendre le build puis Ctrl+F5. V6 doit être visible.
+- TEST : ouvrir la même radio sur deux appareils, chacun avec un pseudo.
+  Entrer dans le village, ramasser sur l'un, puis vérifier le classement
+  sur l'autre (actualisation automatique toutes les 20 secondes).
+  Déconnecter puis reconnecter sur le même navigateur : score conservé.
+  Tester aussi deux canaux différents (classement commun, voix séparées).
+- Tests unitaires locaux : node --test tests/*.test.mjs.

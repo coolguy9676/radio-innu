@@ -1,9 +1,26 @@
 import { DurableObject } from "cloudflare:workers";
 import { Room, privateRoomKey, checkPrivateRate } from "./room-core.mjs";
 
+import { Leaderboard } from "./leaderboard-core.mjs";
+
 export class RadioRoom extends DurableObject {
-  constructor(ctx,env){super(ctx,env);this.room=new Room(ctx)}
+  constructor(ctx,env){
+    super(ctx,env);
+    this.leaderboard=new Leaderboard(ctx.storage);
+    this.room=new Room(ctx,async(action,body)=>{
+      const globalBoard=env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("village-leaderboard-v1"));
+      const response=await globalBoard.fetch("https://internal/leaderboard-"+action,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+      if(!response.ok)throw new Error("Leaderboard unavailable");
+      return response.json();
+    });
+  }
   async fetch(req){
+    const path=new URL(req.url).pathname;
+    // Not routed by the public Worker: clients can only claim through a joined radio socket.
+    if(req.method==="POST"&&(path==="/leaderboard-read"||path==="/leaderboard-claim")){
+      const input=await req.json();
+      return Response.json(await this.leaderboard.request(path.endsWith("claim")?"claim":"read",input));
+    }
     // Only the outer Worker can route here; browser requests never reach this path.
     if(new URL(req.url).pathname==="/private-attempt"&&req.method==="POST"){
       const allowed=await this.ctx.storage.transaction(async tx=>{

@@ -5,15 +5,16 @@ const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function node(tag="div"){
  let n={tagName:tag.toUpperCase(),children:[],style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},attributes:{},textContent:"",value:"",disabled:false,
- setAttribute(k,v){this.attributes[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},addEventListener(){},querySelector(){return this.inner||(this.inner=node("span"))},focus(){},showModal(){},close(){}};
+ setAttribute(k,v){this.attributes[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},addEventListener(){},querySelector(){return this.inner||(this.inner=node("span"))},focus(){},scrollIntoView(){},showModal(){},close(){}};
  Object.defineProperties(n,{firstElementChild:{get(){return this.children[0]}},firstChild:{get(){return this.children[0]}}});return n;
 }
 const ids=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],node()]));
 const fx=[...html.matchAll(/<button[^>]*data-effect="([^"]+)"[^>]*>/g)].map(m=>{const e=m[1]==="cheers"?ids.get("cheers"):node("button");e.dataset.effect=m[1];return e});
-const doc={getElementById:id=>ids.get(id),querySelectorAll:q=>q==="[data-effect]"?fx:[],documentElement:{},createElement:node,createTextNode:String,addEventListener(){},activeElement:null};
+const wrapper=node(),iframeMessages=[];ids.get("villageFrame").contentWindow={postMessage(v){iframeMessages.push(v)}};
+const doc={getElementById:id=>ids.get(id),querySelector:()=>wrapper,querySelectorAll:q=>q==="[data-effect]"?fx:[],documentElement:{},createElement:node,createTextNode:String,addEventListener(){},activeElement:null};
 let time=100000;const RealDate=Date;class FakeDate extends RealDate{static now(){return time}}
 const sent=[];class WebSocket{static OPEN=1;readyState=1;send(v){sent.push(JSON.parse(v))}}
-const sandbox={document:doc,window:{addEventListener(){}},location:{search:"",protocol:"https:",origin:"https://example.test",hostname:"example.test"},URL,URLSearchParams,Date:FakeDate,WebSocket,console,
+const listeners={};const sandbox={document:doc,window:{addEventListener(k,v){listeners[k]=v}},location:{search:"",protocol:"https:",origin:"https://example.test",hostname:"example.test"},URL,URLSearchParams,Date:FakeDate,WebSocket,console,
  localStorage:{getItem(){return null},setItem(){}},setInterval(){},setTimeout(){return 1},clearTimeout(){},clearInterval(){},crypto:globalThis.crypto};
 vm.createContext(sandbox);vm.runInContext(script,sandbox);
 const execute=code=>vm.runInContext(code,sandbox);
@@ -28,3 +29,17 @@ time+=30000;execute('updateSoundboard()');assert.equal(ids.get("cheers").disable
 execute('speakerId="somebody";updateSoundboard()');assert.equal(ids.get("cheers").disabled,true);
 execute('speakerId=null;setLang("en")');assert.equal(ids.get("sfxStatus").textContent,"Ready · one sound every 30 s per channel.");
 console.log("PASS : interface V3, sept boutons, ancien serveur détecté, envoi, délai, blocage pendant la parole et traduction");
+
+execute('villageVersion=1;myId="self";openVillage()');
+assert.equal(ids.get("villagePanel").hidden,false);
+assert.equal(ids.get("villageFrame").src,"REVOLUSHANN-MILLION.html");
+assert.match(ids.get("villageStatus").textContent,/1 player/);
+listeners.message({source:ids.get("villageFrame").contentWindow,origin:"https://example.test",data:{source:"innu-village",type:"pose",x:100,y:100,angle:0,vehicle:10}});
+assert.equal(sent.at(-1).type,"villagePose");
+const prev=sent.length;
+listeners.message({source:{},origin:"https://example.test",data:{source:"innu-village",type:"pose",x:100,y:100,angle:0,vehicle:10}});
+assert.equal(sent.length,prev);
+execute('closeVillage()');
+assert.equal(ids.get("villagePanel").hidden,true);
+assert.equal(sent.at(-1).type,"villageLeave");
+console.log("PASS : ouverture village, statut en ligne, message de position autorisé, expéditeur externe refusé, fermeture");
