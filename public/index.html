@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#201b18">
+<title>Radio Innu | ARNO Divertissement</title>
+<style>
+:root{color-scheme:dark;--bg:#101411;--panel:#1c241f;--line:#37483e;--lime:#bdfb7c;--amber:#ffc76c;--muted:#a5b6a8;--red:#ff786d;--white:#edf4ec}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#283a2b 0%,var(--bg) 52%);color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:inherit}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+.wrap{max-width:1100px;margin:auto;padding:24px 20px 45px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.emblem{width:48px;height:48px;display:grid;place-items:center;background:var(--lime);color:#142016;border-radius:12px;font-weight:1000;font-size:29px;box-shadow:0 0 24px #a1f25926}.brand strong{display:block;letter-spacing:.08em;font-size:14px}.brand small{color:var(--muted);font-size:12px}.lang{display:flex;border:1px solid var(--line);border-radius:9px;padding:3px}.lang button{background:none;border:0;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:800}.lang button[aria-pressed=true]{background:var(--lime);color:#142016}
+h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.06em;margin:32px 0 4px;line-height:1}.sub{color:var(--muted);margin:12px 0 28px;max-width:650px}.layout{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}.radio,.side{background:linear-gradient(145deg,#253129,#161e19);border:1px solid #415348;border-radius:18px;box-shadow:0 12px 40px #0005}.radio{padding:20px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.09em}.status{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:0}.dot{height:9px;width:9px;background:#7c887f;border-radius:50%}.status.good .dot{background:var(--lime);box-shadow:0 0 10px var(--lime)}.status.bad .dot{background:var(--red)}
+.channels{display:grid;grid-template-columns:1fr 1fr;gap:9px}.channel{border:1px solid var(--line);background:#18231b;border-radius:10px;display:flex;align-items:center;gap:12px;text-align:left;padding:13px}.channel strong{font-size:16px;display:block}.channel span{font-size:12px;color:var(--muted)}.channel .num{font-size:22px;font-weight:900;display:block;color:var(--muted)}.channel[aria-pressed=true]{border-color:var(--lime);background:#31452b}.channel[aria-pressed=true] .num{color:var(--lime)}
+.display{border:7px solid #101712;border-radius:13px;background:radial-gradient(ellipse at center,#203c23,#111d13);min-height:190px;margin:16px 0;padding:18px 19px;color:var(--lime);box-shadow:inset 0 0 30px #0008;font-family:ui-monospace,Consolas,monospace;position:relative;overflow:hidden}.display::after{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#101d1433 4px 5px)}.displayTop,.displayBottom{display:flex;justify-content:space-between;gap:10px;font-size:12px;letter-spacing:.08em}.channelBig{font-size:clamp(40px,8vw,66px);font-weight:900;line-height:1.1;margin:10px 0 2px;letter-spacing:-.08em}.displayBottom{align-items:center;margin-top:18px}.meter{display:flex;gap:4px;align-items:end;height:24px}.meter i{display:block;width:8px;border-radius:2px;background:#314d35;height:var(--h)}.meter i.on{background:var(--lime);box-shadow:0 0 5px #bdfb7c50}.speakerName{font-size:12px;color:#b9d2b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:grid;grid-template-columns:1fr 1.1fr;gap:15px;align-items:center}.leftcontrol{display:grid;gap:12px}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.field{display:block}.field span{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.field input{width:100%;background:#101a14;border:1px solid var(--line);border-radius:8px;padding:10px;color:white}.btn{border:1px solid var(--line);background:#29382e;border-radius:9px;padding:12px;font-size:13px;font-weight:800;flex:1}.btn.primary{background:var(--lime);color:#142016;border-color:var(--lime)}.btn.active{border-color:var(--lime);color:var(--lime)}.btn.warn{color:var(--amber)}.ptt{display:grid;place-items:center;gap:6px;min-height:172px;border-radius:16px;border:2px solid #55734c;background:radial-gradient(ellipse at 50% 30%,#364b31,#202d24);box-shadow:0 5px 0 #0e160f;touch-action:none;user-select:none;padding:16px;text-align:center}.ptt .micicon{font-size:32px}.ptt strong{font-size:19px;color:var(--lime)}.ptt small{color:var(--muted);font-size:12px}.ptt.tx{background:#4e3621;border-color:var(--amber);box-shadow:0 0 25px #ffc76c45}.ptt.tx strong{color:var(--amber)}.ptt:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #0e160f}
+.feedback{margin:17px 0 0;color:var(--muted);font-size:13px;min-height:2.6em;line-height:1.35}.feedback.error{color:var(--red)}.voice-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:flex;align-items:center;gap:10px}.voice-controls input{accent-color:var(--lime);flex:1;width:50px}.voice-controls .btn{flex:0 0 auto;padding:8px 10px}.side{padding:16px;min-width:0}.side h2{font-size:16px;margin:0;letter-spacing:-.02em}.sidehead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 12px}.count{background:#344437;color:var(--lime);padding:3px 9px;border-radius:20px;font-size:12px}.members{display:grid;gap:8px;padding:12px 0;min-height:100px;max-height:240px;overflow:auto}.member{display:flex;align-items:center;gap:8px;background:#18221b;border-radius:8px;padding:9px;min-width:0;font-size:13px}.member .dot{background:#9dbe86;flex:none}.member.tx .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}.member .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.member small{margin-left:auto;color:var(--muted);font-size:10px;flex:none}.muted{font-size:13px;color:var(--muted);margin:8px 0}.chatsection{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}.messages{height:176px;overflow-y:auto;padding:4px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.msg{padding:6px 0;border-bottom:1px solid #38463b55}.msg strong{color:var(--lime);font-size:12px}.send{display:flex;gap:7px;margin-top:8px}.send input{min-width:0;flex:1;background:#101a14;border:1px solid var(--line);border-radius:8px;padding:9px;color:white}.send button{ flex:none;padding:8px 11px}.notes{color:var(--muted);font-size:12px;line-height:1.5;padding:15px 4px 0}.notes a{color:var(--lime)}details{margin-top:9px}summary{cursor:pointer}details .field{margin:10px 0}footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;font-size:12px;color:var(--muted)}footer a{color:var(--lime);text-decoration:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:16px}.chatsection{margin:0;padding:0 0 0 16px;border-top:0;border-left:1px solid var(--line)}}
+@media(max-width:490px){.wrap{padding:17px 12px 28px}.radio{padding:13px}.display{padding:13px}.controls{grid-template-columns:1fr}.ptt{min-height:150px}.side{display:block}.chatsection{margin-top:12px;padding:14px 0 0;border-left:0;border-top:1px solid var(--line)}.channel{padding:10px;gap:8px}.channel strong{font-size:14px}.brand strong{font-size:12px}}
+
+/* Radio Innu — palette terre, forêt, cuivre et turquoise. Motifs géométriques originaux. */
+:root{--bg:#191613;--panel:#28221d;--line:#59483a;--lime:#90dfc7;--amber:#efb469;--muted:#c0b2a4;--red:#ff8375;--white:#f9efe1;--ochre:#cb6846;--turq:#4eae9a}
+body{background:radial-gradient(ellipse at 50% 0%,#3f3126 0%,#211c18 45%,#151310 100%)}
+header{border-color:#695344}.emblem{color:#211a15;background:#efb469;box-shadow:0 0 24px #efb46925}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:4px 2px 5px}.hero h1{font-size:clamp(42px,7vw,76px);margin-top:27px}.greeting{font-size:clamp(23px,3.6vw,37px);font-weight:650;color:#efb469;letter-spacing:-.035em;margin:8px 0 12px}.sub{margin:0 0 17px}
+.hero-symbol{width:116px;height:116px;flex:0 0 116px;display:grid;place-items:center;border:2px solid #d39a65;border-radius:50%;background:#211b18;box-shadow:0 0 0 5px #2c221c,0 0 0 7px #896949;position:relative}
+.symbol-diamond{width:69px;height:69px;background:#bc6544;transform:rotate(45deg);border:2px solid #f0c28b;display:grid;place-items:center;box-shadow:0 0 0 4px #2f2820}
+.symbol-diamond i{width:43px;height:43px;background:#4eae9a;display:block;border:3px solid #1f2720;grid-area:1/1}.symbol-diamond b{width:18px;height:18px;background:#f4dbb0;display:block;grid-area:1/1;border:2px solid #322b24}
+.woven-band{height:22px;margin:0 0 22px;border-top:2px solid #d39a65;border-bottom:2px solid #d39a65;background-color:#30231d;background-image:linear-gradient(135deg,transparent 35%,#b96042 35%,#b96042 50%,transparent 50%),linear-gradient(225deg,transparent 35%,#b96042 35%,#b96042 50%,transparent 50%),linear-gradient(45deg,transparent 35%,#58a797 35%,#58a797 50%,transparent 50%),linear-gradient(315deg,transparent 35%,#58a797 35%,#58a797 50%,transparent 50%);background-position:0 0,12px 0,0 0,12px 0;background-size:24px 18px}
+.radio,.side{background:linear-gradient(145deg,#332921,#211c18);border-color:#725844}.radio{border-top:3px solid #d29361}.channel{background:#29221d}.channel[aria-pressed=true]{background:#223c35;border-color:#90dfc7}.channel-main{grid-column:1 / -1;min-height:70px;border-color:#a77850;padding:14px 16px;position:relative}.channel-main strong{font-size:23px}.channel-main .num{font-size:32px}.channel-main .main-mark{margin-left:auto;color:#efb469;font-size:24px;padding-right:4px}.channel-main[aria-pressed=true]{background:linear-gradient(105deg,#263f36,#302922);border-color:#90dfc7}.channel-main[aria-pressed=true] .main-mark{color:#90dfc7}
+.display{background:radial-gradient(ellipse at 50% 45%,#25443a,#14261f);border-color:#141b16;color:var(--lime)}.display::after{background:repeating-linear-gradient(0deg,transparent 0 3px,#15281c33 4px 5px)}.displayLanguage{font-size:15px;font-weight:800;color:#e7be87;letter-spacing:.15em;margin:3px 0 9px}.meter i.on{background:var(--lime);box-shadow:0 0 5px #90dfc750}.speakerName{color:#d2e3d5}.btn{background:#3b3027}.btn.primary{color:#13251e}.field input,.send input{background:#1b1815}.ptt{background:radial-gradient(ellipse at 50% 30%,#32483d,#252a22);border-color:#7ba28c}.ptt strong{color:#90dfc7}.ptt.tx strong{color:#efb469}.member{background:#29221d}.count{background:#2c493c}.msg strong{color:#90dfc7}.lang button[aria-pressed=true]{background:#efb469;color:#251c14}
+@media(max-width:490px){.hero{gap:12px}.hero-symbol{width:66px;height:66px;flex-basis:66px;box-shadow:0 0 0 3px #2c221c,0 0 0 4px #896949}.symbol-diamond{width:40px;height:40px;box-shadow:0 0 0 2px #2f2820}.symbol-diamond i{width:25px;height:25px;border-width:2px}.symbol-diamond b{width:10px;height:10px;border-width:1px}.hero h1{font-size:42px}.greeting{font-size:22px}.channel-main strong{font-size:20px}}
+@media(max-width:330px){.hero-symbol{display:none}.hero h1{font-size:38px}}
+
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand"><div class="emblem" aria-hidden="true">A</div><div><strong>ARNO DIVERTISSEMENT</strong><small>RévoluShann · Maliotenam</small></div></div><div class="lang" aria-label="Langue / Language"><button id="langFr" aria-pressed="true">FR</button><button id="langEn" aria-pressed="false">EN</button></div></header>
+<div class="hero"><div><h1>Radio Innu<span style="color:var(--amber)">.</span></h1><p class="greeting">Ashtem Tepatshim</p><p class="sub" data-i="subtitle">Une fréquence pour se retrouver, se parler et rire ensemble.</p></div><div class="hero-symbol" aria-hidden="true"><div class="symbol-diamond"><i></i><b></b></div></div></div><div class="woven-band" aria-hidden="true"></div>
+<div class="layout"><section class="radio" aria-label="Radio Innu">
+<div class="topline"><span data-i="select">SÉLECTION DU CANAL</span><span class="status" id="status"><i class="dot"></i><span id="statusText">Hors ligne</span></span></div>
+<div class="channels"><button class="channel channel-main" id="roomInnu" aria-pressed="true"><span class="num">01</span><span><strong>Innu Aimun</strong><span data-i="mainChannel">CANAL PRINCIPAL</span></span><span class="main-mark" aria-hidden="true">◆</span></button><button class="channel" id="roomFr" aria-pressed="false"><span class="num">02</span><span><strong>Français</strong><span>CANAL FR</span></span></button><button class="channel" id="roomEn" aria-pressed="false"><span class="num">03</span><span><strong>English</strong><span>CHANNEL EN</span></span></button></div>
+<div class="display"><div class="displayTop"><span>INNU / LIVE</span><span id="mode">OFFLINE</span></div><div class="channelBig" id="channelBig">CH 01</div><div class="displayLanguage" id="displayLanguage">INNU AIMUN</div><div class="speakerName" id="speaker">Connecte-toi pour écouter</div><div class="displayBottom"><div class="meter" id="meter" aria-hidden="true"></div><span id="signal">STANDBY</span></div></div>
+<div class="controls"><div class="leftcontrol"><label class="field"><span data-i="nickname">Ton nom à la radio</span><input id="nick" maxlength="24" autocomplete="nickname" placeholder="RévoluShann"></label><div class="row"><button class="btn primary" id="connect" data-i="connect">Se connecter</button><button class="btn" id="mic" disabled data-i="enableMic">Activer micro</button></div></div><button class="ptt" id="ptt" disabled aria-label="Appuyer pour parler"><span class="micicon" aria-hidden="true">🎙</span><strong data-i="ptt">APPUYER POUR PARLER</strong><small data-i="hold">Garde le bouton enfoncé · Espace sur PC</small></button></div>
+<p class="feedback" id="feedback" role="status"></p>
+<div class="voice-controls"><button class="btn" id="mute" data-i="mute">🔊 Son</button><label for="volume" data-i="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="85" aria-label="Volume"></div>
+</section><aside class="side"><div><div class="sidehead"><h2 data-i="online">En ligne</h2><span class="count" id="count">0</span></div><div class="members" id="members"><p class="muted" data-i="noMembers">Connecte-toi pour voir les participants.</p></div></div><div class="chatsection"><h2 data-i="chat">Messages du canal</h2><div class="messages" id="messages" role="log" aria-live="polite"><p data-i="noMessages">Les messages apparaissent ici en direct.</p></div><form class="send" id="chatForm"><input id="chatInput" maxlength="180" placeholder="Écrire un message…" aria-label="Message" disabled><button class="btn primary" id="send" disabled aria-label="Envoyer">➤</button></form></div></aside></div>
+<div class="notes"><span data-i="privacy">Canaux publics : ta voix et tes messages sont partagés en direct. Aucun enregistrement n’est prévu par ce serveur. Sois respectueux et évite de partager tes renseignements personnels.</span><details><summary data-i="settings">Paramètres du serveur</summary><label class="field"><span data-i="serverLabel">Adresse HTTPS du serveur radio (si hébergé séparément)</span><input id="server" type="url" placeholder="https://radio-innu.example.workers.dev"></label><span data-i="serverHint">Laisse vide si cette page est hébergée par le serveur radio. Le micro exige HTTPS ou localhost.</span></details></div>
+<footer><a href="https://arno.fontaineshann.workers.dev/" data-i="back">← Retour au site ARNO</a><span>ARNO × RÉVOLUSHANN</span></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const copy={
+fr:{mainChannel:"CANAL PRINCIPAL",subtitle:"Une fréquence pour se retrouver, se parler et rire ensemble.",select:"SÉLECTION DU CANAL",nickname:"Ton nom à la radio",connect:"Se connecter",disconnect:"Déconnecter",connecting:"Connexion…",enableMic:"Activer micro",micReady:"Micro prêt",micOff:"Couper micro",ptt:"APPUYER POUR PARLER",hold:"Garde le bouton enfoncé · Espace sur PC",mute:"🔊 Son",unmute:"🔇 Muet",volume:"Volume",online:"En ligne",noMembers:"Connecte-toi pour voir les participants.",chat:"Messages du canal",noMessages:"Les messages apparaissent ici en direct.",privacy:"Canaux publics : ta voix et tes messages sont partagés en direct. Aucun enregistrement n’est prévu par ce serveur. Sois respectueux et évite de partager tes renseignements personnels.",settings:"Paramètres du serveur",serverLabel:"Adresse HTTPS du serveur radio (si hébergé séparément)",serverHint:"Laisse vide si cette page est hébergée par le serveur radio. Le micro exige HTTPS ou localhost.",back:"← Retour au site ARNO",offline:"Hors ligne",connected:"Connecté",choose:"Choisis ton nom, puis connecte-toi au canal.",nameNeeded:"Entre un nom avant de te connecter.",listening:"À l’écoute",nobody:"Canal libre — à toi la parole !",offlineDisplay:"Connecte-toi pour écouter",micInstruction:"Active ton micro pour parler. Tu peux déjà écouter.",ready:"Micro prêt. Maintiens le bouton pour parler et relâche pour écouter.",talk:"Tu es à l’antenne !",busy:"Quelqu’un parle déjà. Réessaie après.",micError:"Micro indisponible. Vérifie les permissions du navigateur et la connexion HTTPS.",connectError:"Serveur radio inaccessible. Vérifie son adresse et le déploiement.",left:"Tu es déconnecté.",limit:"Limite de parole atteinte. Relâche avant de recommencer.",self:"TOI",write:"Écrire un message…",serverInvalid:"Entre une adresse HTTPS valide.",full:"Le canal est plein. Réessaie plus tard.",audioError:"Le son est indisponible dans ce navigateur."},
+en:{mainChannel:"MAIN CHANNEL",subtitle:"One frequency to meet, talk and laugh together.",select:"SELECT CHANNEL",nickname:"Your radio name",connect:"Connect",disconnect:"Disconnect",connecting:"Connecting…",enableMic:"Enable mic",micReady:"Mic ready",micOff:"Disable mic",ptt:"PUSH TO TALK",hold:"Hold the button · Space on PC",mute:"🔊 Sound",unmute:"🔇 Muted",volume:"Volume",online:"Online",noMembers:"Connect to see who is here.",chat:"Channel messages",noMessages:"Live messages appear here.",privacy:"Public channels: your voice and messages are shared live. This server is not designed to record them. Be respectful and avoid sharing personal information.",settings:"Server settings",serverLabel:"Radio server HTTPS address (if hosted separately)",serverHint:"Leave blank when this page is hosted by the radio server. Microphone requires HTTPS or localhost.",back:"← Back to ARNO website",offline:"Offline",connected:"Connected",choose:"Choose your name and join a channel.",nameNeeded:"Enter a name before connecting.",listening:"Listening",nobody:"Channel free — your turn!",offlineDisplay:"Connect to listen",micInstruction:"Enable your mic to talk. You can already listen.",ready:"Mic ready. Hold to talk, release to listen.",talk:"You're on air!",busy:"Someone is talking already. Try again shortly.",micError:"Microphone unavailable. Check browser permissions and HTTPS.",connectError:"Radio server unreachable. Check its address and deployment.",left:"Disconnected.",limit:"Transmission limit reached. Release before trying again.",self:"YOU",write:"Write a message…",serverInvalid:"Enter a valid HTTPS address.",full:"Channel is full. Try again later.",audioError:"Audio is unavailable in this browser."}
+};
+let lang="fr",room="innu",ws=null,joined=false,connecting=false,myId=null,people=[],speakerId=null,stream=null,arming=false,ctx=null,output=null,capture=null,source=null,silent=null,held=false,transmitting=false,requesting=false,txTimer=null,pingTimer=null,muted=false,playTime=0,playbackNodes=new Set(),feedbackKey="choose",feedbackError=false,level=0;
+const t=k=>copy[lang][k]||k;
+function setFeedback(key,error=false){feedbackKey=key;feedbackError=error;$("feedback").textContent=t(key);$("feedback").classList.toggle("error",error)}
+function storageGet(key){try{return localStorage.getItem(key)||""}catch{return ""}}
+function storageSet(key,value){try{localStorage.setItem(key,value)}catch{}}
+$("nick").value=storageGet("arno-cb-name");
+$("server").value=new URLSearchParams(location.search).get("serveur")||storageGet("arno-cb-server");
+const bars=Array.from({length:13},(_,i)=>{const n=document.createElement("i");n.style.setProperty("--h",(8+(i%7)*2.6)+"px");$("meter").append(n);return n});
+function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll("[data-i]").forEach(n=>n.textContent=t(n.dataset.i));$("langFr").setAttribute("aria-pressed",l==="fr");$("langEn").setAttribute("aria-pressed",l==="en");$("chatInput").placeholder=t("write");$("ptt").setAttribute("aria-label",t("ptt"));setFeedback(feedbackKey,feedbackError);render()}
+$("langFr").onclick=()=>setLang("fr");$("langEn").onclick=()=>setLang("en");
+function send(data){if(ws&&ws.readyState===WebSocket.OPEN){ws.send(typeof data==="string"||data instanceof ArrayBuffer?data:JSON.stringify(data));return true}return false}
+function render(){
+ $("roomInnu").setAttribute("aria-pressed",room==="innu");$("roomFr").setAttribute("aria-pressed",room==="fr");$("roomEn").setAttribute("aria-pressed",room==="en");$("channelBig").textContent=({innu:"CH 01",fr:"CH 02",en:"CH 03"})[room];$("displayLanguage").textContent=({innu:"INNU AIMUN",fr:"FRANÇAIS",en:"ENGLISH"})[room];
+ $("status").className="status"+(joined?" good":feedbackError?" bad":"");$("statusText").textContent=t(joined?"connected":connecting?"connecting":"offline");
+ $("connect").textContent=t(joined||connecting?"disconnect":"connect");$("nick").disabled=joined||connecting;
+ $("mic").disabled=!joined||arming;$("mic").textContent=t(stream?"micOff":"enableMic");$("mic").classList.toggle("active",!!stream);
+ $("ptt").disabled=!joined||!stream;$("ptt").classList.toggle("tx",transmitting);$("ptt").setAttribute("aria-pressed",transmitting);
+ $("mute").textContent=t(muted?"unmute":"mute");$("mute").setAttribute("aria-pressed",muted);
+ $("mode").textContent=!joined?"OFFLINE":transmitting?"TX":speakerId?"RX":"LIVE";
+ const speaker=people.find(p=>p.id===speakerId);
+ $("speaker").textContent=!joined?t("offlineDisplay"):speaker?(speaker.id===myId?t("talk"):"▶ "+speaker.name):t("nobody");
+ $("signal").textContent=!joined?"STANDBY":transmitting?"TX":speakerId?"RX":"LISTEN";
+ $("count").textContent=String(people.length);$("members").replaceChildren();
+ if(!people.length){const p=document.createElement("p");p.className="muted";p.textContent=t("noMembers");$("members").append(p)}
+ for(const person of people){const div=document.createElement("div");div.className="member"+(person.id===speakerId?" tx":"");const dot=document.createElement("i");dot.className="dot";const n=document.createElement("span");n.className="name";n.textContent=person.name;const badge=document.createElement("small");badge.textContent=person.id===speakerId?"TX":person.id===myId?t("self"):"RX";div.append(dot,n,badge);$("members").append(div)}
+ $("chatInput").disabled=!joined;$("send").disabled=!joined;
+}
+setInterval(()=>{let n=transmitting||speakerId?Math.max(1,Math.round(level*13)):joined?1:0;bars.forEach((b,i)=>b.classList.toggle("on",i<n));level*=.72},90);
+function getEndpoint(){
+ let raw=$("server").value.trim();
+ if(!raw&&location.protocol!=="https:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")throw Error("server");
+ let u=new URL(raw||location.origin);if(u.protocol!=="https:"&&!(u.protocol==="http:"&&["localhost","127.0.0.1"].includes(u.hostname)))throw Error("server");
+ u.protocol=u.protocol==="https:"?"wss:":"ws:";u.pathname="/radio";u.search="";u.searchParams.set("room",room);u.hash="";return u.href;
+}
+async function audioInit(){
+ if(!ctx||ctx.state==="closed"){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error("audio");try{ctx=new Audio({sampleRate:16000})}catch{ctx=new Audio()}output=ctx.createGain();output.gain.value=muted?0:Number($("volume").value)/100;output.connect(ctx.destination)}
+ await ctx.resume();
+}
+function connect(){
+ if(!($("nick").value.trim())){setFeedback("nameNeeded",true);$("nick").focus();return}
+ let url;try{url=getEndpoint()}catch{setFeedback("serverInvalid",true);return}
+ // This activation permits playback of incoming voice on mobile browsers.
+ audioInit().catch(()=>setFeedback("audioError",true));
+ storageSet("arno-cb-name",$("nick").value.trim());storageSet("arno-cb-server",$("server").value.trim());
+ connecting=true;render();setFeedback("connecting");
+ const socket=new WebSocket(url);socket.binaryType="arraybuffer";ws=socket;
+ const timeout=setTimeout(()=>{if(ws===socket&&!joined){setFeedback("connectError",true);disconnect(false)}},11000);
+ socket.onopen=()=>{if(ws!==socket)return;send({type:"join",name:$("nick").value.trim()})};
+ socket.onmessage=event=>{if(ws!==socket)return;if(event.data instanceof ArrayBuffer){if(joined&&speakerId!==myId)play(event.data);return}let data;try{data=JSON.parse(event.data)}catch{return}
+  switch(data.type){
+   case "welcome":clearTimeout(timeout);myId=data.id;joined=true;connecting=false;people=[];speakerId=null;setFeedback("micInstruction");clearInterval(pingTimer);pingTimer=setInterval(()=>send({type:"ping"}),15000);render();break;
+   case "state":{const previous=speakerId;people=Array.isArray(data.people)?data.people:[];speakerId=data.speaker||null;if(transmitting&&speakerId!==myId)stopTalk(false,"limit");if(previous!==speakerId&&speakerId===null&&joined&&!held)setFeedback(stream?"ready":"micInstruction");render();break}
+   case "grant":requesting=false;if(held&&stream&&joined){transmitting=true;stream.getAudioTracks().forEach(track=>track.enabled=true);setFeedback("talk");clearTimeout(txTimer);txTimer=setTimeout(()=>stopTalk(true,"limit"),40000);render()}else send({type:"stop"});break;
+   case "busy":requesting=false;setFeedback("busy",true);break;
+   case "chat":appendMessage(data.name,data.text);break;
+   case "error":{const key=data.code==="full"?"full":"connectError";setFeedback(key,true);if(!joined)disconnect(false);break}
+  }};
+ socket.onerror=()=>{if(ws===socket){setFeedback("connectError",true);disconnect(false)}};
+ socket.onclose=()=>{clearTimeout(timeout);if(ws===socket){setFeedback("connectError",true);disconnect(false)}};
+}
+function disconnect(show=true){stopTalk(true);clearInterval(pingTimer);pingTimer=null;stopMic();const old=ws;ws=null;if(old)try{old.close()}catch{}joined=false;connecting=false;myId=null;people=[];speakerId=null;for(const node of playbackNodes){try{node.stop()}catch{}}playbackNodes.clear();playTime=0;if(show)setFeedback("left");render()}
+$("connect").onclick=()=>joined||connecting?disconnect():connect();
+function switchRoom(r){if(room===r)return;const reconnect=joined||connecting;disconnect(false);room=r;$("messages").replaceChildren();setFeedback("choose");render();if(reconnect)connect()}
+ $("roomInnu").onclick=()=>switchRoom("innu");$("roomFr").onclick=()=>switchRoom("fr");$("roomEn").onclick=()=>switchRoom("en");
+function stopMic(){
+ if(stream){stream.getTracks().forEach(track=>track.stop());stream=null}if(source)try{source.disconnect()}catch{}if(capture)try{capture.disconnect()}catch{}if(silent)try{silent.disconnect()}catch{}source=capture=silent=null;arming=false;
+}
+async function startMic(){
+ if(!joined||arming)return;if(stream){stopTalk(true);stopMic();setFeedback("micInstruction");render();return}arming=true;render();const currentSocket=ws;let candidate;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("mic");
+  await audioInit();candidate=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
+  if(!joined||ws!==currentSocket){candidate.getTracks().forEach(track=>track.stop());return}
+  stream=candidate;stream.getAudioTracks().forEach(track=>track.enabled=false);
+  source=ctx.createMediaStreamSource(stream);silent=ctx.createGain();silent.gain.value=0;silent.connect(ctx.destination);
+  // Resample the device rate to 16 kHz mono, transmitting 100 ms of PCM at a time.
+  let packet=new Int16Array(1600),used=0,phase=0,peak=0,sum=0,count=0;
+  const handle=input=>{if(!transmitting||!held){used=0;phase=0;peak=0;sum=0;count=0;return}
+   for(let i=0;i<input.length;i++){sum+=input[i];count++;phase+=16000;if(phase>=ctx.sampleRate){phase-=ctx.sampleRate;const s=Math.max(-1,Math.min(1,sum/count));sum=0;count=0;peak=Math.max(peak,Math.abs(s));packet[used++]=s<0?s*32768:s*32767;if(used===1600){level=Math.min(1,peak*2.1);if(ws&&ws.readyState===1&&ws.bufferedAmount<64000)send(packet.buffer.slice(0));used=0;peak=0}}}
+  };
+  if(ctx.audioWorklet){try{
+    const code="class CBInput extends AudioWorkletProcessor{process(inputs){const x=inputs[0]?.[0];if(x){this.port.postMessage(x.slice());}return true}}registerProcessor('cb-input',CBInput)";
+    const blob=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));try{await ctx.audioWorklet.addModule(blob)}finally{URL.revokeObjectURL(blob)}
+    if(!joined||ws!==currentSocket){candidate.getTracks().forEach(track=>track.stop());return}
+    capture=new AudioWorkletNode(ctx,"cb-input");capture.port.onmessage=e=>handle(e.data)
+  }catch{capture=null}}
+  if(!capture){capture=ctx.createScriptProcessor(1024,1,1);capture.onaudioprocess=e=>handle(e.inputBuffer.getChannelData(0))}
+  source.connect(capture);capture.connect(silent);setFeedback("ready");
+ }catch(e){if(candidate)candidate.getTracks().forEach(track=>track.stop());if(ws===currentSocket){stopMic();setFeedback("micError",true)}}finally{if(ws===currentSocket){arming=false;render()}}
+}
+$("mic").onclick=startMic;
+function startTalk(){
+ if(held||!joined||!stream)return;held=true;
+ if(speakerId&&speakerId!==myId){setFeedback("busy",true);return}
+ requesting=true;send({type:"ptt"});render();
+}
+function stopTalk(notify=true,key=null){
+ const was=held||requesting||transmitting;held=false;requesting=false;transmitting=false;clearTimeout(txTimer);txTimer=null;
+ if(stream)stream.getAudioTracks().forEach(track=>track.enabled=false);
+ if(notify&&was)send({type:"stop"});
+ if(key)setFeedback(key,key==="limit");else if(joined&&was)setFeedback(stream?"ready":"micInstruction");render();
+}
+$("ptt").addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();$("ptt").setPointerCapture(e.pointerId);startTalk()});
+for(const event of ["pointerup","pointercancel","lostpointercapture"]) $("ptt").addEventListener(event,()=>stopTalk(true));
+window.addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&(!/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement?.tagName)||document.activeElement===$("ptt"))){e.preventDefault();startTalk()}});
+window.addEventListener("keyup",e=>{if(e.code==="Space"&&held){e.preventDefault();stopTalk(true)}});
+window.addEventListener("blur",()=>stopTalk(true));document.addEventListener("visibilitychange",()=>{if(document.hidden)stopTalk(true)});window.addEventListener("pagehide",()=>disconnect(false));
+function play(data){
+ if(!ctx||!output||data.byteLength!==3200||muted)return;
+ const bytes=new DataView(data),buffer=ctx.createBuffer(1,1600,16000),out=buffer.getChannelData(0);let peak=0;
+ for(let i=0;i<1600;i++){out[i]=bytes.getInt16(i*2,true)/32768;peak=Math.max(peak,Math.abs(out[i]))}level=Math.min(1,peak*2.1);
+ if(ctx.state!=="running")return;
+ const n=ctx.currentTime;if(playTime<n||playTime>n+.6)playTime=n+.10;
+ const node=ctx.createBufferSource();node.buffer=buffer;node.connect(output);playbackNodes.add(node);node.onended=()=>playbackNodes.delete(node);node.start(playTime);playTime+=.1;
+}
+$("mute").onclick=()=>{muted=!muted;if(output)output.gain.value=muted?0:Number($("volume").value)/100;audioInit().catch(()=>{});render()};
+$("volume").oninput=()=>{if(output)output.gain.value=muted?0:Number($("volume").value)/100};
+function appendMessage(name,content){const div=document.createElement("div");div.className="msg";const who=document.createElement("strong");who.textContent=String(name)+": ";const text=document.createTextNode(String(content));div.append(who,text);if($("messages").firstElementChild?.tagName==="P")$("messages").replaceChildren();$("messages").append(div);while($("messages").children.length>60)$("messages").firstChild.remove();$("messages").scrollTop=$("messages").scrollHeight}
+$("chatForm").onsubmit=e=>{e.preventDefault();const content=$("chatInput").value.trim();if(content&&send({type:"chat",text:content}))$("chatInput").value=""};
+setLang("fr");
+</script></body></html>

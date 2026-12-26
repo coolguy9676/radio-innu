@@ -1,0 +1,61 @@
+const MAX_PEOPLE=24;
+const TX_LIMIT=45000;
+const ROOM_LIMIT=28;
+const FRAME_SIZE=3200;
+const clean=(v,max)=>typeof v==="string"?v.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max):"";
+export class Room {
+  constructor(ctx){this.ctx=ctx;this.rate=new WeakMap()}
+  meta(socket){return socket.deserializeAttachment()||{}}
+  send(socket,data){try{if(socket.readyState===1)socket.send(typeof data==="string"||data instanceof ArrayBuffer?data:JSON.stringify(data))}catch{}}
+  sockets(exclude){return this.ctx.getWebSockets().filter(s=>s!==exclude&&s.readyState===1)}
+  members(exclude){return this.sockets(exclude).filter(s=>this.meta(s).name)}
+  active(exclude){const now=Date.now();return this.members(exclude).find(s=>this.meta(s).txUntil>now)||null}
+  snapshot(exclude){const sockets=this.members(exclude),active=this.active(exclude);return {type:"state",people:sockets.map(s=>{const {id,name}=this.meta(s);return{id,name}}),speaker:active?this.meta(active).id:null}}
+  publish(exclude){const state=this.snapshot(exclude);for(const peer of this.members(exclude))this.send(peer,state)}
+  accept(socket){socket.serializeAttachment({id:crypto.randomUUID(),name:"",txUntil:0});this.ctx.acceptWebSocket(socket)}
+  async fetch(req){
+    if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket required",{status:426});
+    if(this.sockets().length>=ROOM_LIMIT)return new Response("Channel full",{status:503});
+    const pair=new WebSocketPair();this.accept(pair[1]);return new Response(null,{status:101,webSocket:pair[0]});
+  }
+  allow(socket,type,limit){
+    const now=Date.now();let counters=this.rate.get(socket);
+    if(!counters){counters={};this.rate.set(socket,counters)}
+    let c=counters[type];if(!c||now-c.start>=1000)c=counters[type]={start:now,count:0};
+    c.count++;return c.count<=limit;
+  }
+  message(socket,message){
+    const m=this.meta(socket);
+    if(message instanceof ArrayBuffer){
+      if(message.byteLength!==FRAME_SIZE||!m.name||m.txUntil<=Date.now()||this.active()!==socket||!this.allow(socket,"audio",18))return;
+      for(const peer of this.members(socket))this.send(peer,message);
+      return;
+    }
+    if(typeof message!=="string"||message.length>1024||!this.allow(socket,"control",15))return;
+    let data;try{data=JSON.parse(message)}catch{return}if(!data||typeof data.type!=="string")return;
+    if(data.type==="join"){
+      if(m.name)return;
+      const name=clean(data.name,24);
+      if(!name){this.send(socket,{type:"error",code:"name"});socket.close(1008,"Name required");return}
+      if(this.members().length>=MAX_PEOPLE){this.send(socket,{type:"error",code:"full"});socket.close(1013,"Channel full");return}
+      socket.serializeAttachment({...m,name});this.send(socket,{type:"welcome",id:m.id});this.publish();return;
+    }
+    if(!m.name)return;
+    switch(data.type){
+      case "ping":this.send(socket,this.snapshot());break;
+      case "ptt":{
+        const active=this.active();
+        if(active&&active!==socket){this.send(socket,{type:"busy"});return}
+        if(active===socket){this.send(socket,{type:"grant"});return}
+        socket.serializeAttachment({...m,txUntil:Date.now()+TX_LIMIT});this.send(socket,{type:"grant"});this.publish();break;
+      }
+      case "stop":
+        if(m.txUntil){socket.serializeAttachment({...m,txUntil:0});this.publish()}break;
+      case "chat":{
+        const text=clean(data.text,180);if(!text||!this.allow(socket,"chat",2))return;
+        for(const peer of this.members())this.send(peer,{type:"chat",name:m.name,text});break;
+      }
+    }
+  }
+  close(socket){this.rate.delete(socket);this.publish(socket)}
+}

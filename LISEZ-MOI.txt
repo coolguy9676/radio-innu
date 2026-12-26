@@ -1,0 +1,46 @@
+RADIO INNU — ASHTEM TEPATSHIM — RÉVOLUSHANN
+=========================
+
+Cette radio comprend trois canaux vocaux publics indépendants : Innu Aimun (principal), FR et EN.
+Appuyer et garder le bouton enfoncé pour parler. Relâcher pour écouter.
+Un seul participant parle à la fois. La radio ne conserve pas les messages
+ou les fichiers audio. Les participants peuvent toutefois enregistrer de leur côté.
+
+IMPORTANT
+Une page HTML seule ne relie pas les utilisateurs. Ce dossier contient aussi
+le serveur radio Cloudflare Worker + Durable Object. Il doit être déployé.
+Le projet actuel ne remplace PAS votre site ARNO déjà en ligne.
+
+MISE EN LIGNE (Cloudflare)
+1. Extraire le ZIP dans un dossier sur ton PC.
+2. Installer Node.js si nécessaire (https://nodejs.org).
+3. Dans le dossier extrait (celui contenant wrangler.toml), ouvrir un terminal.
+4. Exécuter : npx wrangler login
+5. Exécuter : npx wrangler deploy
+6. Cloudflare affichera l'adresse HTTPS du nouveau Worker radio.
+   Exemple fictif : https://radio-innu.ton-compte.workers.dev
+   Ne pas utiliser cet exemple comme adresse réelle.
+
+AJOUTER AU SITE ARNO EXISTANT
+Ajoute un lien dans le menu de ton site, vers l'adresse réelle du Worker
+obtenue à l'étape 6. Exemple (remplacer ADRESSE_REELLE) :
+<a href="ADRESSE_REELLE">Radio Innu — Ashtem Tepatshim</a>
+
+Autre possibilité : téléverser le fichier HTML Radio-Innu.html sur le site
+existant et utiliser son paramètre ?serveur=https://ADRESSE_REELLE_DU_WORKER
+(sans doubler https://). On peut également saisir l'adresse du Worker dans
+« Paramètres du serveur » sur la page.
+
+TESTER
+Ouvrir la radio sur deux appareils, en HTTPS. Entrer deux noms distincts,
+choisir le même canal, se connecter, activer le micro sur un appareil.
+Maintenir le gros bouton, parler, vérifier que l'autre appareil reçoit la voix.
+Relâcher. Essayer l'autre sens. Vérifier aussi que les trois canaux Innu Aimun, FR et EN sont séparés.
+Utiliser des écouteurs si les deux appareils sont proches pour éviter le feedback.
+Tester les autorisations micro sur le téléphone et sur le PC.
+
+LIMITES
+24 participants maximum par canal; 40 secondes de parole continue par pression.
+Aucun compte ou modérateur : les canaux sont publics. Les limites et
+les coûts de Cloudflare dépendent du forfait et du trafic; surveiller le tableau
+de bord avant une ouverture au grand public.
