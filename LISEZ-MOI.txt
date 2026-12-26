@@ -196,3 +196,32 @@ MISE À JOUR 7 — MYSTÈRE MALIOTENAM
   Recharger la page sur le même navigateur pour reprendre la campagne.
 - Tests unitaires et syntaxe locaux : node --test tests/*.test.mjs.
   La publication et le test réel sur Cloudflare restent à faire.
+
+MISE À JOUR 8 — MYSTÈRE MALIOTENAM SUR CELLULAIRE
+================================================
+- Sur petit écran, le jeu affiche par défaut les maisons sous forme de grandes
+  cartes tactiles. Les couleurs des maisons et des véhicules sont lisibles,
+  avec leur nom; les indices, le temps et les chances restent visibles.
+- Choisir la rue ou filtrer manuellement la couleur de maison, toucher la
+  maison, comparer le résumé (véhicules et voisins), puis toucher Confirmer.
+  Le filtre ne sélectionne pas de réponse automatiquement.
+- « Carte & Dan » rétablit la carte; glisser avec un doigt, pincer avec deux
+  doigts ou utiliser +/−. Dan est signalé par un grand anneau doré tactile.
+- Sur téléphone, « Plein écran » dans Radio Innu ouvre directement le jeu
+  dans un autre onglet. C'est utile pour éviter les deux zones de défilement.
+  Le jeu en écran partagé conserve le panneau radio; selon le téléphone,
+  l'audio de la radio peut être suspendu lorsqu'un autre onglet est actif.
+- Les règles de la compétition, la progression et les scores Cloudflare
+  existants ne changent pas. Sur ordinateur, l'interface cartographique
+  normale reste disponible.
+- Mettre à jour le dépôt GitHub radio-innu avec le contenu du ZIP V8; les
+  fichiers public/index.html et public/Mystere-Maliotenam.html sont essentiels.
+  Attendre le build Cloudflare; ouvrir
+  https://radio-innu.fontaineshann.workers.dev/?v=8
+  ou directement https://radio-innu.fontaineshann.workers.dev/Mystere-Maliotenam.html?v=8
+- Le lien de l'ancien jeu sur le Worker ARNO est un projet différent. Pour
+  sa version locale standalone, utiliser le fichier distinct Mystere-Maliotenam.html
+  fourni séparément, à la place de l'ancien fichier sur ce site. Ne pas
+  remplacer la copie compétitive de Radio Innu par la copie standalone.
+- Tests locaux (moteur et DOM simulé) : node --test tests/*.test.mjs.
+  Vérification réelle sur iPhone et Android à faire après publication.

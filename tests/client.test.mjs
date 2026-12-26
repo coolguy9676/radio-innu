@@ -46,7 +46,7 @@ console.log("PASS : ouverture village, statut en ligne, message de position auto
 
 execute('openMystery()');
 assert.equal(ids.get("mysteryPanel").hidden,false);
-assert.equal(ids.get("mysteryFrame").src,"Mystere-Maliotenam.html");
+assert.equal(ids.get("mysteryFrame").src,"Mystere-Maliotenam.html?v=8");
 execute('openVillage()');
 assert.equal(ids.get("mysteryPanel").hidden,true);
 assert.equal(ids.get("villagePanel").hidden,false);
