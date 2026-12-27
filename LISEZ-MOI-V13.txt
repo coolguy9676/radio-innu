@@ -1,0 +1,52 @@
+RADIO INNU V13 — MOTS DU NORD
+RévoluShann × ARNO
+
+Nouvelle mise à jour ciblée de la V12 avec son accès administrateur.
+Mots du Nord est une création originale : un défi de composition de mots français, à partager
+avec les joueurs d'un même canal de Radio Innu. Ce n'est pas une reproduction d'un jeu commercial.
+
+INSTALLATION
+1. Décompresser cette archive.
+2. Dans le dépôt GitHub radio-innu, sauvegarder les fichiers actuels.
+   Remplacer aux mêmes chemins :
+       public/index.html
+       src/room-core.mjs
+       src/worker.mjs
+   Ajouter le nouveau fichier :
+       src/word-core.mjs
+   Ne pas effacer les autres fichiers, jeux, dossiers, ressources ou wrangler.toml.
+   Les tests fournis sont facultatifs pour déployer.
+3. Déployer le projet existant dans Cloudflare comme d'habitude.
+   Si V12 n'était pas déjà installée et configurée : conserver/créer le secret
+   ADMIN_PASSWORD dans Workers & Pages > radio-innu > Settings > Variables and Secrets,
+   type Secret, avec ton propre mot de passe long (16 caractères minimum).
+   Ne jamais mettre le mot de passe dans GitHub ou dans le HTML.
+4. Ouvrir https://radio-innu.fontaineshann.workers.dev/ et vérifier l'indication V13.
+   Le jeu s'ouvre aussi avec https://radio-innu.fontaineshann.workers.dev/?mots=1
+   après déploiement.
+
+COMMENT JOUER
+- Connecte-toi au canal radio de ton choix, puis ouvre « Mots du Nord ».
+- Rejoins le salon. Tu peux jouer seul ou inviter jusqu'à sept autres joueurs
+  dans le même canal radio. Lance la partie lorsque vous êtes prêts.
+- Cinq manches de 45 secondes. Construis des mots français de trois lettres ou plus à partir des
+  tuiles proposées. Clique sur les tuiles ou utilise le clavier.
+- Chaque mot validé rapporte 2 points par lettre. Le mot mystère thématique vaut 5 points bonus.
+- Les accents sont acceptés; il faut respecter le nombre de chaque lettre.
+- Un mot ne peut compter qu'une fois par joueur et par manche.
+- Le dictionnaire de départ est une liste thématique limitée de mots courants, répartie sur
+  15 défis. Certains mots français valides ne seront pas encore reconnus.
+- Le mot mystère est révélé à la fin de chaque manche. Le classement se met à jour en direct.
+- La radio et ses fonctions d'administration restent disponibles.
+- Si tu quittes la partie ou changes de canal, tu quittes ce match; les scores
+  sont propres au match, pas à un compte permanent.
+
+VALIDATION ET LIMITES
+Neuf suites automatisées passent, incluant le moteur multijoueur, les règles/chronos,
+l'interface simulée, le partage du classement, et les tests de régression V12.
+La vérification visuelle dans un navigateur réel n'a pas été possible dans l'environnement
+de développement (Chromium non installé correctement); la disposition a été prévue pour
+ordinateur et téléphone, mais doit être vérifiée sur les appareils après déploiement.
+La V13 n'a pas été publiée sur Cloudflare.
+Le serveur reprend la base de code sauvegardée V12; comparer si le dépôt a subi d'autres
+changements depuis cette version.

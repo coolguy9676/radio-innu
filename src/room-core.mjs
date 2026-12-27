@@ -1,3 +1,4 @@
+import {WordGame,wordView} from "./word-core.mjs";
 import {validPlayerKey} from "./leaderboard-core.mjs";
 const MAX_PEOPLE=24;
 const TX_LIMIT=45000;
@@ -22,14 +23,25 @@ export function normalizeVillagePose(data,now=Date.now()){
   if(![x,y,angle].every(Number.isFinite)||x<0||x>3300||y<0||y>2200||!Number.isInteger(vehicle)||vehicle<0||vehicle>10)return null;
   return {x:Math.round(x*10)/10,y:Math.round(y*10)/10,angle:Math.atan2(Math.sin(angle),Math.cos(angle)),vehicle,at:now};
 }
+// Administrative access is granted only by the server. Never put the secret in public/index.html.
+const MIN_ADMIN_PASSWORD=16,MAX_ADMIN_PASSWORD=128;
+const validAdminPassword=value=>typeof value==="string"&&value.length>=MIN_ADMIN_PASSWORD&&value.length<=MAX_ADMIN_PASSWORD;
+async function equalPassword(candidate,secret){
+  if(!validAdminPassword(candidate)||!validAdminPassword(secret))return false;
+  const encoder=new TextEncoder();
+  const [a,b]=await Promise.all([candidate,secret].map(v=>crypto.subtle.digest("SHA-256",encoder.encode(v))));
+  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;
+  for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+  return diff===0;
+}
 export class Room {
-  constructor(ctx,rankingRequest=null){this.ctx=ctx;this.rate=new WeakMap();this.rankingRequest=rankingRequest}
+  constructor(ctx,rankingRequest=null,adminPassword=null){this.ctx=ctx;this.rate=new WeakMap();this.rankingRequest=rankingRequest;this.adminPassword=validAdminPassword(adminPassword)?adminPassword:null;this.adminRequests=new WeakMap();this.words=new WordGame(ctx.storage)}
   meta(socket){return socket.deserializeAttachment()||{}}
   send(socket,data){try{if(socket.readyState===1)socket.send(typeof data==="string"||data instanceof ArrayBuffer?data:JSON.stringify(data))}catch{}}
   sockets(exclude){return this.ctx.getWebSockets().filter(s=>s!==exclude&&s.readyState===1)}
   members(exclude){return this.sockets(exclude).filter(s=>this.meta(s).name)}
   active(exclude){const now=Date.now();return this.members(exclude).find(s=>this.meta(s).txUntil>now)||null}
-  snapshot(exclude){const sockets=this.members(exclude),active=this.active(exclude);return {type:"state",people:sockets.map(s=>{const {id,name}=this.meta(s);return{id,name}}),speaker:active?this.meta(active).id:null}}
+  snapshot(exclude){const sockets=this.members(exclude),active=this.active(exclude);return {type:"state",people:sockets.map(s=>{const {id,name,admin}=this.meta(s);return admin===true?{id,name,admin:true}:{id,name}}),speaker:active?this.meta(active).id:null}}
   publish(exclude){const state=this.snapshot(exclude);for(const peer of this.members(exclude))this.send(peer,state)}
   accept(socket){socket.serializeAttachment({id:crypto.randomUUID(),name:"",txUntil:0});this.ctx.acceptWebSocket(socket)}
   async fetch(req){
@@ -121,8 +133,67 @@ export class Room {
       else if(effect==="cheers"&&peer!==socket)this.send(peer,{type:"cheers",name});
     }
   }
+  adminResult(socket,code){this.send(socket,{type:"adminResult",code,admin:this.meta(socket).admin===true})}
+  async adminLogin(socket,password){
+    if(!this.adminPassword)return this.adminResult(socket,"unavailable");
+    if(this.meta(socket).admin===true)return this.adminResult(socket,"ok");
+    if(this.adminRequests.has(socket))return;
+    const attempt={};this.adminRequests.set(socket,attempt);
+    try{
+      // Limit guessing across reconnects and across all clients in this room.
+      const allowed=await this.ctx.storage.transaction(async tx=>{
+        const now=Date.now(),previous=await tx.get("adminRate");
+        const rate=previous&&now-previous.start<60000?{...previous}:{start:now,count:0};
+        if(rate.count>=8)return false;
+        rate.count++;await tx.put("adminRate",rate);return true;
+      });
+      if(!allowed){if(this.adminRequests.get(socket)===attempt)this.adminResult(socket,"rate");return}
+      const ok=await equalPassword(password,this.adminPassword);
+      const current=this.meta(socket);
+      if(this.adminRequests.get(socket)!==attempt||socket.readyState!==1||!current.name||current.kicked)return;
+      if(!ok){this.adminResult(socket,"denied");return}
+      socket.serializeAttachment({...current,admin:true});
+      this.adminResult(socket,"ok");this.publish();
+    }catch{if(this.adminRequests.get(socket)===attempt)this.adminResult(socket,"unavailable")}
+    finally{if(this.adminRequests.get(socket)===attempt)this.adminRequests.delete(socket)}
+  }
+  adminLogout(socket){
+    this.adminRequests.delete(socket);
+    const m=this.meta(socket);
+    if(m.admin===true){socket.serializeAttachment({...m,admin:false});this.publish()}
+    this.adminResult(socket,"logout");
+  }
+  adminKick(socket,targetId){
+    const m=this.meta(socket);
+    if(m.admin!==true||!this.adminPassword)return this.adminResult(socket,"forbidden");
+    if(typeof targetId!=="string"||targetId===m.id)return this.adminResult(socket,"invalid");
+    const target=this.members().find(s=>this.meta(s).id===targetId);
+    if(!target||this.meta(target).admin===true)return this.adminResult(socket,"invalid");
+    const targetMeta=this.meta(target);
+    this.villageLeave(target);
+    // Invalidate the connection before closing it; queued audio/chat can no longer be relayed.
+    target.serializeAttachment({id:targetMeta.id,name:"",txUntil:0,kicked:true});
+    this.adminRequests.delete(target);
+    this.send(target,{type:"kicked"});
+    try{target.close(4003,"Removed by administrator")}catch{}
+    this.publish(target);
+    this.send(socket,{type:"adminKickResult",name:targetMeta.name});
+  }
+  async wordAction(socket,action,body){
+    if(!this.allow(socket,"words",4))return;
+    const actor=this.meta(socket);
+    if(!actor.name||actor.kicked)return;
+    try{
+      const response=await this.words.request(actor,action,body,()=>this.members().map(s=>this.meta(s).id));
+      if(!response)return;
+      const {game,changed,result,now}=response;
+      if(result)this.send(socket,{type:"wordsResult",...result});
+      for(const peer of changed?this.members():[socket])this.send(peer,wordView(game,now,this.meta(peer).id));
+    }catch{this.send(socket,{type:"wordsResult",code:"unavailable"})}
+  }
   message(socket,message){
     const m=this.meta(socket);
+    if(socket.readyState!==1||m.kicked)return;
     if(message instanceof ArrayBuffer){
       if(message.byteLength!==FRAME_SIZE||!m.name||m.txUntil<=Date.now()||this.active()!==socket||!this.allow(socket,"audio",18))return;
       for(const peer of this.members(socket))this.send(peer,message);
@@ -135,10 +206,18 @@ export class Room {
       const name=clean(data.name,24);
       if(!name){this.send(socket,{type:"error",code:"name"});socket.close(1008,"Name required");return}
       if(this.members().length>=MAX_PEOPLE){this.send(socket,{type:"error",code:"full"});socket.close(1013,"Channel full");return}
-      const protocol=Number(data.protocol)===6?6:Number(data.protocol)===5?5:Number(data.protocol)===4?4:Number(data.protocol)===3?3:2;socket.serializeAttachment({...m,name,protocol,playerKey:protocol>=6&&validPlayerKey(data.playerKey)?data.playerKey.toLowerCase():null});this.send(socket,{type:"welcome",id:m.id,soundboardVersion:3,arrivalVersion:1,villageVersion:1,rankingVersion:this.rankingRequest?1:0});this.publish();return this.finishJoin(socket,protocol);
+      const protocol=Number(data.protocol)===6?6:Number(data.protocol)===5?5:Number(data.protocol)===4?4:Number(data.protocol)===3?3:2;socket.serializeAttachment({...m,name,protocol,playerKey:protocol>=6&&validPlayerKey(data.playerKey)?data.playerKey.toLowerCase():null});this.send(socket,{type:"welcome",id:m.id,soundboardVersion:3,arrivalVersion:1,villageVersion:1,rankingVersion:this.rankingRequest?1:0,adminVersion:this.adminPassword?1:0,wordsVersion:1});this.publish();return this.finishJoin(socket,protocol);
     }
     if(!m.name)return;
     switch(data.type){
+      case "wordsState":return this.wordAction(socket,"state",data);
+      case "wordsJoin":return this.wordAction(socket,"join",data);
+      case "wordsLeave":return this.wordAction(socket,"leave",data);
+      case "wordsStart":return this.wordAction(socket,"start",data);
+      case "wordsSubmit":return this.wordAction(socket,"submit",data);
+      case "adminLogin":return this.adminLogin(socket,data.password);
+      case "adminLogout":return this.adminLogout(socket);
+      case "adminKick":return this.adminKick(socket,data.targetId);
       case "ping":this.send(socket,this.snapshot());if(m.protocol>=3)return this.soundStatus(socket);break;
       case "ptt":{
         const active=this.active();
@@ -160,5 +239,5 @@ export class Room {
       }
     }
   }
-  close(socket){this.rate.delete(socket);const m=this.meta(socket);if(m.village)for(const peer of this.villageMembers(socket))this.send(peer,{type:"villageRemove",id:m.id});this.publish(socket)}
+  close(socket){this.adminRequests.delete(socket);this.rate.delete(socket);const m=this.meta(socket);if(m.village)for(const peer of this.villageMembers(socket))this.send(peer,{type:"villageRemove",id:m.id});this.publish(socket)}
 }

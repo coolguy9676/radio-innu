@@ -14,7 +14,7 @@ export class RadioRoom extends DurableObject {
       const response=await globalBoard.fetch("https://internal/leaderboard-"+action,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
       if(!response.ok)throw new Error("Leaderboard unavailable");
       return response.json();
-    });
+    },env.ADMIN_PASSWORD);
   }
   async fetch(req){
     const path=new URL(req.url).pathname;
