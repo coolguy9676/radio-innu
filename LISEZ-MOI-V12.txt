@@ -1,0 +1,47 @@
+RADIO INNU V12 — ACCÈS ADMINISTRATEUR
+RévoluShann × ARNO
+
+Cette archive est une mise à jour ciblée, PAS un nouveau projet.
+Elle conserve l'interface V11 (mascotte, boutique, village, jeu, radio).
+Les fichiers serveur ont été adaptés à partir de la dernière archive serveur disponible (V8).
+Les huit suites de tests automatisés passent. La version n'a pas encore été déployée ni testée
+sur le serveur Cloudflare réel.
+
+INSTALLATION SUR LE PROJET EXISTANT radio-innu
+1. Décompresser le ZIP.
+2. Dans le dépôt GitHub radio-innu, sauvegarder/vérifier les trois fichiers existants.
+   Si le serveur GitHub a été modifié depuis l'archive V8 (autrement que l'interface),
+   comparer les sources avant de les remplacer afin de ne pas perdre des changements.
+3. Remplacer UNIQUEMENT ces trois fichiers, aux mêmes chemins :
+      public/index.html
+      src/room-core.mjs
+      src/worker.mjs
+   Ne pas supprimer les autres jeux, assets, dossiers ni wrangler.toml.
+   Les deux fichiers de tests sous tests/ sont facultatifs pour le déploiement.
+4. Dans Cloudflare > Workers & Pages > radio-innu > Settings > Variables and Secrets,
+   choisir Add, type Secret (pas Text). Nom : ADMIN_PASSWORD.
+   Valeur : un nouveau mot de passe unique et long (16 caractères minimum, 128 maximum,
+   idéalement 24 caractères aléatoires créés par un gestionnaire de mots de passe).
+   Ne jamais l'ajouter à GitHub, au HTML, à wrangler.toml, à un message ou à un ZIP.
+   Choisir Deploy pour activer le secret, puis vérifier que le déploiement GitHub
+   de la V12 a réussi. Si GitHub ne déclenche pas le déploiement, lancer le déploiement
+   habituel depuis Cloudflare.
+   Documentation : https://developers.cloudflare.com/workers/configuration/secrets/
+
+UTILISATION
+1. Ouvrir https://radio-innu.fontaineshann.workers.dev/
+2. Vérifier que l'en-tête indique V12 (Ctrl+F5 au besoin).
+3. Choisir un canal, entrer le pseudo et cliquer Se connecter.
+4. Cliquer sur « Connexion administrateur ». Entrer le mot de passe du secret.
+5. Le badge ADMINISTRATEUR et les boutons Expulser apparaissent, côté liste En ligne.
+6. Cliquer Expulser près du participant concerné et confirmer.
+   Le serveur coupe sa connexion, son audio, ses messages et sa présence au village.
+   La personne peut se reconnecter : ce n'est pas un bannissement permanent.
+7. « Quitter le mode admin » retire les privilèges. Une nouvelle connexion ou un changement
+   de canal nécessite une nouvelle authentification. Le mot de passe n'est pas sauvegardé dans
+   le navigateur. Le badge administrateur est visible par les autres participants du canal.
+8. Un mot de passe incorrect ne donne aucun droit; au plus huit tentatives par canal/minute.
+   La connexion admin n'est autorisée que via le WebSocket du site HTTPS lui-même.
+
+Pour rétablir V11 en cas de problème, revenir au commit GitHub précédent ou au déploiement
+Cloudflare précédent. Il n'y a pas de migration de données à effectuer.
