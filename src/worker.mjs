@@ -3,12 +3,16 @@ import { Room, privateRoomKey, checkPrivateRate } from "./room-core.mjs";
 
 import { Leaderboard } from "./leaderboard-core.mjs";
 import { MysteryGame } from "./mystery-core.mjs";
+import { CommunityBoard, boardRequest } from "./board-core.mjs";
+import { RideDossier, dossierEnabled, dossierRequest, DOSSIER_ID } from "./dossier-core.mjs";
 
 export class RadioRoom extends DurableObject {
   constructor(ctx,env){
     super(ctx,env);
     this.leaderboard=new Leaderboard(ctx.storage);
     this.mystery=new MysteryGame(ctx.storage);
+    this.board=new CommunityBoard(ctx.storage,env.ADMIN_PASSWORD);
+    this.dossier=new RideDossier(ctx.storage,env);
     this.room=new Room(ctx,async(action,body)=>{
       const globalBoard=env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("village-leaderboard-v1"));
       const response=await globalBoard.fetch("https://internal/leaderboard-"+action,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -18,6 +22,9 @@ export class RadioRoom extends DurableObject {
   }
   async fetch(req){
     const path=new URL(req.url).pathname;
+    const ride=path.match(/^\/dossier-api\/([0-9a-f-]{36})\/([a-z-]+)$/);
+    if(ride)return dossierRequest(req,this.dossier,ride[1],ride[2]);
+    if(path.startsWith("/babillard-api/"))return boardRequest(req,this.board);
     if(path.startsWith("/mystere-api/")){
       const action=path.slice("/mystere-api/".length);
       const headers={"Cache-Control":"no-store"};
@@ -54,6 +61,7 @@ export class RadioRoom extends DurableObject {
     }
     return this.room.fetch(req);
   }
+  async alarm(){await this.dossier.expire()}
   webSocketMessage(socket,message){return this.room.message(socket,message)}
   webSocketClose(socket,code,reason){this.room.close(socket);try{socket.close(code===1006?1011:code,reason)}catch{}}
   webSocketError(socket){this.room.close(socket);try{socket.close(1011,"Connection error")}catch{}}
@@ -61,6 +69,31 @@ export class RadioRoom extends DurableObject {
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname.startsWith("/dossier-api/")){
+      const headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"};
+      const error=(message,status)=>Response.json({error:message},{status,headers});
+      if(request.headers.get("Origin")&&request.headers.get("Origin")!==url.origin)return error("Accès refusé.",403);
+      const enabled=dossierEnabled(env);
+      if(url.pathname==="/dossier-api/config"&&request.method==="GET")return Response.json({enabled},{headers});
+      if(!enabled)return error("Mode essai : collecte réelle désactivée.",503);
+      if(request.method!=="POST")return error("Méthode refusée.",405);
+      if(request.headers.get("Origin")!==url.origin)return error("Accès refusé.",403);
+      if(url.pathname==="/dossier-api/create"){
+        const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+        const limiter=env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("dossier-create-rate:"+ip));
+        if((await limiter.fetch("https://internal/private-attempt",{method:"POST"})).status!==204)return error("Trop de demandes.",429);
+        const id=crypto.randomUUID();
+        const target=new URL("/dossier-api/"+id+"/create",url);
+        return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("ride-dossier:"+id)).fetch(new Request(target,request));
+      }
+      const match=url.pathname.match(/^\/dossier-api\/([0-9a-f-]{36})\/([a-z-]+)$/);
+      if(!match||!DOSSIER_ID.test(match[1])||match[2]==="create")return error("Dossier indisponible.",404);
+      return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("ride-dossier:"+match[1])).fetch(request);
+    }
+    if(url.pathname.startsWith("/babillard-api/")){
+      if(request.headers.get("Origin")&&request.headers.get("Origin")!==url.origin)return new Response("Forbidden",{status:403});
+      return env.RADIO_ROOM.get(env.RADIO_ROOM.idFromName("community-board-v1")).fetch(request);
+    }
     if(url.pathname.startsWith("/mystere-api/")){
       // Same-origin API; no additional database binding or cross-origin access.
       if(request.headers.get("Origin")&&request.headers.get("Origin")!==url.origin)return new Response("Forbidden",{status:403});
