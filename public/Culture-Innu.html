@@ -17,6 +17,16 @@ footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);color:v
 @media(max-width:900px){.radioMain,.maps{grid-template-columns:1fr}.mapFrame{height:370px}.cultureGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.locations{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:570px){.shell{padding:13px 12px 28px}.top{flex-wrap:wrap;gap:9px;padding-bottom:13px}.nav{justify-content:space-between;flex:1}.nav a,.back{padding:9px 8px;font-size:12px}.brand strong{font-size:15px}.logo{width:38px;height:38px;font-size:24px}.hero{padding:28px 20px;min-height:305px;border-radius:20px}.hero h1{font-size:47px}.hero:after{background:linear-gradient(90deg,#10271fe7,#152c24b0 68%,#10271f75)}.hero p{font-size:16px}.btn{font-size:13px;padding:10px 12px;min-height:44px}.sectionHead{display:block}.sectionHead>a{display:inline-block;margin-top:8px}.radioGrid{gap:8px}.radioGrid article{padding:12px;min-height:133px}.radioGrid h3{font-size:17px}.featured{padding:19px}.freq{width:75px;height:75px}.featured h3{font-size:23px}.mapFrame{height:295px}.locations{grid-template-columns:repeat(2,minmax(0,1fr))}.cultureGrid{grid-template-columns:1fr}.cultureGrid article{min-height:auto}.credit{padding:15px;gap:10px;flex-wrap:wrap}.creditMark{width:46px;height:46px;flex:0 0 46px;font-size:25px}.creditText h2{font-size:22px}.creditScore{font-size:26px}.creditText small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* V18 : distances comparables à partir de Québec, en kilomètres à vol d’oiseau. */
+.mapDistance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:0 0 13px;padding:11px 13px;border:1px solid #587660;border-radius:10px;background:#173a30}
+.mapDistance small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}.mapDistance strong{font-size:21px;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums}
+.mapDistance a{font-size:12px;font-weight:800;color:var(--green);padding:8px 10px;border:1px solid #5b806e;border-radius:8px;text-align:center}
+.distanceLegend{font-size:12px;line-height:1.45;color:var(--muted);margin:-4px 0 0}
+.location{display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:64px}
+.location .distance{font-size:13px;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.location[aria-pressed=true] .distance{color:#243b2d}
+.distanceNote{font-size:11px;line-height:1.45;color:var(--muted);margin:0}.distanceNote a{color:var(--green);text-decoration:underline}
+@media(max-width:570px){.mapDistance a{min-height:40px;display:inline-flex;align-items:center}.location{min-height:58px}}
 </style>
 </head>
 <body><div class="shell">
@@ -35,10 +45,10 @@ footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);color:v
 <p class="radioNote">Les diffusions dépendent des horaires et de la disponibilité de chaque station. Aucun flux n’est retransmis par Radio Innu.</p>
 </section>
 <section id="cartes" aria-labelledby="maps-title">
-<div class="sectionHead"><div><h2 id="maps-title">Nitassinan · les communautés</h2><p>9 communautés au Québec et 2 au Labrador. Sélectionnez une communauté pour situer son emplacement.</p></div><a href="https://www.nametauinnu.ca/fr/culture/nation.html" target="_blank" rel="noopener noreferrer">Portrait de la nation ↗</a></div>
+<div class="sectionHead"><div><h2 id="maps-title">Nitassinan · les communautés</h2><p>9 communautés au Québec et 2 au Labrador. Découvrez la distance depuis la ville de Québec et sélectionnez un lieu sur la carte.</p></div><a href="https://www.nametauinnu.ca/fr/culture/nation.html" target="_blank" rel="noopener noreferrer">Portrait de la nation ↗</a></div>
 <div class="maps">
-<div class="mapCard"><div class="mapTop"><strong id="mapName">Uashat mak Mani-utenam</strong><a id="mapOpen" href="https://www.openstreetmap.org/?mlat=50.21514&amp;mlon=-66.200867#map=11/50.21514/-66.200867" target="_blank" rel="noopener noreferrer">Ouvrir la carte ↗</a></div><iframe id="mapFrame" title="Carte d'Uashat mak Mani-utenam sur OpenStreetMap" class="mapFrame" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=-66.65%2C49.97%2C-65.75%2C50.46&amp;layer=mapnik&amp;marker=50.21514%2C-66.200867"></iframe><p class="mapCredit">Fond cartographique : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© contributeurs OpenStreetMap</a>. Repères des communautés : <a href="https://www.nametauinnu.ca/fr/culture/nation.html" target="_blank" rel="noopener noreferrer">Nametau innu</a>. La carte localise les communautés, elle ne délimite pas le territoire ancestral. <a href="https://archipel.uqam.ca/10510/1/M15101.pdf#page=47" target="_blank" rel="noopener noreferrer">Carte publiée du Nitassinan ↗</a></p></div>
-<div class="mapLinks"><h3>Les 11 communautés</h3><div class="locations" id="locations" role="group" aria-label="Choisir une communauté"></div><div class="officialMaps"><a href="https://experience.arcgis.com/experience/ef1b4393d43a4a76a2b8655f57a8f878" target="_blank" rel="noopener noreferrer">Carte interactive du Québec <span>↗</span></a><a href="https://www.innu-aimun.ca/wp-content/uploads/2019/10/Structures_compare%CC%81es_Innu_French_2018.pdf#page=9" target="_blank" rel="noopener noreferrer">Carte des dialectes innus <span>↗</span></a><a href="https://www.nametauinnu.ca/fr/culture/territoire.html" target="_blank" rel="noopener noreferrer">Découvrir le Nitassinan <span>↗</span></a></div></div>
+<div class="mapCard"><div class="mapTop"><strong id="mapName">Mani-utenam (Maliotenam)</strong><a id="mapOpen" href="https://www.openstreetmap.org/?mlat=50.21264&amp;mlon=-66.19471#map=11/50.21264/-66.19471" target="_blank" rel="noopener noreferrer">Ouvrir la carte ↗</a></div><div class="mapDistance"><div aria-live="polite"><small>Depuis Québec · à vol d’oiseau</small><strong id="mapDistance">— km</strong></div><a id="routeLink" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;origin=46.813819,-71.207997&amp;destination=50.21264,-66.19471">Vérifier l’itinéraire ↗</a></div><iframe id="mapFrame" title="Carte de Mani-utenam sur OpenStreetMap" class="mapFrame" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=-66.65%2C49.97%2C-65.75%2C50.46&amp;layer=mapnik&amp;marker=50.21264%2C-66.19471"></iframe><p class="mapCredit">Fond cartographique : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© contributeurs OpenStreetMap</a>. Repères des communautés : <a href="https://www.nametauinnu.ca/fr/culture/nation.html" target="_blank" rel="noopener noreferrer">Nametau innu</a>. La carte localise les communautés, elle ne délimite pas le territoire ancestral. <a href="https://archipel.uqam.ca/10510/1/M15101.pdf#page=47" target="_blank" rel="noopener noreferrer">Carte publiée du Nitassinan ↗</a></p></div>
+<div class="mapLinks"><h3>Les 11 communautés</h3><p class="distanceLegend">12 repères, dont Uashat et Mani-utenam séparément. Distances approximatives depuis Québec (ville), à vol d’oiseau.</p><div class="locations" id="locations" role="group" aria-label="Choisir une communauté"></div><p class="distanceNote">Les distances routières peuvent être plus grandes. Certains villages ne sont pas reliés à Québec par une route continue. Le lien d’itinéraire permet de vérifier les trajets disponibles. Point de départ : <a href="https://geonames.nrcan.gc.ca/recherche-de-noms-de-lieux/unique?id=ehtwr" target="_blank" rel="noopener noreferrer">Ressources naturelles Canada (Québec)</a>. Repères distincts : <a href="https://geonames.nrcan.gc.ca/search-place-names/unique?id=ESKTB" target="_blank" rel="noopener noreferrer">Uashat</a> et <a href="https://mapcarta.com/fr/24475270" target="_blank" rel="noopener noreferrer">Mani-utenam (données OpenStreetMap)</a>.</p><div class="officialMaps"><a href="https://experience.arcgis.com/experience/ef1b4393d43a4a76a2b8655f57a8f878" target="_blank" rel="noopener noreferrer">Carte interactive du Québec <span>↗</span></a><a href="https://www.innu-aimun.ca/wp-content/uploads/2019/10/Structures_compare%CC%81es_Innu_French_2018.pdf#page=9" target="_blank" rel="noopener noreferrer">Carte des dialectes innus <span>↗</span></a><a href="https://www.nametauinnu.ca/fr/culture/territoire.html" target="_blank" rel="noopener noreferrer">Découvrir le Nitassinan <span>↗</span></a></div></div>
 </div></section>
 <section id="culture" aria-labelledby="culture-title">
 <div class="sectionHead"><div><h2 id="culture-title">Une culture vivante</h2><p>Langue, transmission, patrimoine, arts et savoirs : des ressources à découvrir.</p></div></div>
@@ -53,14 +63,14 @@ footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--line);color:v
 <article><h3>Collection numérique ilnu</h3><p>Archives, artéfacts et mémoire des Pekuakamiulnuatsh.</p><a href="https://cultureilnu.ca/" target="_blank" rel="noopener noreferrer">Explorer les collections ↗</a></article>
 <article><h3>Innu-Aimun Junior</h3><p>Le jeu éducatif de Radio Innu pour découvrir et écrire ses premiers mots innus.</p><a href="https://radio-innu.fontaineshann.workers.dev/Innu-Aimun-Junior" target="_blank" rel="noopener noreferrer">Jouer et apprendre ↗</a></article>
 </div>
-<div class="credit"><div class="creditMark" aria-hidden="true">★</div><div class="creditText"><small>Testeur du jeu Innu-Aimun Junior</small><h2>Émett Labbé</h2></div><div class="creditScore">10/10<span>Approuvé !</span></div></div>
 </section>
 <footer><span>RADIO INNU · ARNO DIVERTISSEMENT · RévoluShann</span><span>Répertoire indépendant · sites officiels accessibles par lien</span></footer>
 </div>
 <script>
 "use strict";
 const places=[
- ["Uashat mak Mani-utenam",50.21514,-66.200867],
+ ["Mani-utenam (Maliotenam)",50.21264,-66.19471],
+ ["Uashat",50.229925,-66.388799],
  ["Pessamit",48.944151,-68.646183],
  ["Mashteuiatsh",48.567634,-72.254162],
  ["Essipit",48.342958,-69.399261],
@@ -74,15 +84,30 @@ const places=[
 ];
 const el=id=>document.getElementById(id);
 const controls=el("locations");
+const quebec=[46.813819,-71.207997];
+const radians=deg=>deg*Math.PI/180;
+function distanceFromQuebec(lat,lon){
+ const a=Math.sin(radians(lat-quebec[0])/2)**2+Math.cos(radians(quebec[0]))*Math.cos(radians(lat))*Math.sin(radians(lon-quebec[1])/2)**2;
+ return Math.round(6371.0088*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a)))));
+}
+const formatDistance=km=>new Intl.NumberFormat("fr-CA").format(km)+" km";
 function selectPlace(index){
  const [name,lat,lon]=places[index];
  for(let i=0;i<controls.children.length;i++)controls.children[i].setAttribute("aria-pressed",String(i===index));
  el("mapName").textContent=name;
+ el("mapDistance").textContent=formatDistance(distanceFromQuebec(lat,lon));
+ el("routeLink").href="https://www.google.com/maps/dir/?api=1&origin="+quebec.join(",")+"&destination="+lat+","+lon;
  el("mapFrame").title="Carte de "+name+" sur OpenStreetMap";
  const bounds=[lon-.45,lat-.25,lon+.45,lat+.25].map(n=>n.toFixed(5)).join(",");
  el("mapFrame").src="https://www.openstreetmap.org/export/embed.html?bbox="+encodeURIComponent(bounds)+"&layer=mapnik&marker="+encodeURIComponent(lat+","+lon);
  el("mapOpen").href="https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=11/"+lat+"/"+lon;
 }
-places.forEach(([name],index)=>{const b=document.createElement("button");b.type="button";b.className="location";b.textContent=name;b.setAttribute("aria-pressed",String(index===0));b.onclick=()=>selectPlace(index);controls.append(b)});
+places.forEach(([name,lat,lon],index)=>{
+ const b=document.createElement("button");b.type="button";b.className="location";
+ const label=document.createElement("span");label.textContent=name;
+ const distance=document.createElement("span");distance.className="distance";distance.textContent=formatDistance(distanceFromQuebec(lat,lon));
+ b.append(label);b.append(distance);b.setAttribute("aria-pressed",String(index===0));b.onclick=()=>selectPlace(index);controls.append(b);
+});
+selectPlace(0);
 </script>
 </body></html>
