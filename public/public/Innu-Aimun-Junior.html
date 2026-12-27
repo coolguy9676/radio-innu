@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#235946">
+<meta name="description" content="Apprends à écrire tes premiers mots en innu-aimun avec des jeux de lettres et des images.">
+<title>Innu-Aimun Junior | Radio Innu</title>
+<style>
+:root{color-scheme:light;--ink:#263e36;--green:#28624d;--deep:#174b39;--cream:#faf7ed;--paper:#fffdf7;--yellow:#f5c568;--muted:#5f7468;--line:#d8e4d8;--shadow:0 9px 26px #304f3b14;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 90% 0%,#f9ecc9 0,transparent 34%),#edf4e9;min-height:100vh}button,a,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;color:inherit}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e9a93d;outline-offset:3px}button{border:0}a{color:var(--deep)}[hidden]{display:none!important}.wrap{max-width:1150px;padding:20px 28px 35px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px}.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--deep)}.brandLogo{display:grid;place-items:center;font-size:18px;letter-spacing:-.08em;background:var(--deep);color:#fff5d5;width:42px;height:42px;border-radius:12px;font-weight:950;box-shadow:0 4px 0 #143d30}.back{white-space:nowrap;font-weight:750;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:#fffdf7;border:1px solid var(--line);padding:11px 15px;border-radius:13px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:5px 0 22px}.intro h1{font-size:clamp(37px,5.5vw,62px);margin:0;line-height:1.04;letter-spacing:-.05em;color:var(--deep)}.intro h1 span{color:#aa7131}.intro p{font-size:18px;margin:11px 0 0;color:var(--muted);font-weight:550}.audio{background:var(--paper);border:1px solid var(--line);font-weight:740;border-radius:12px;padding:12px 14px;white-space:nowrap}
+.selector{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.group{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #c6d7c8;border-radius:12px;padding:11px 14px;background:#fffdf8;font-weight:750;font-size:14px;min-height:44px}.chip[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 3px 0 #183f32}.mode .chip{border-color:#edd9a8}.mode .chip[aria-pressed=true]{background:#f4c76d;color:#432e12;border-color:#cf9a45;box-shadow:0 3px 0 #c9963c}
+.game{background:var(--paper);border-radius:25px;box-shadow:var(--shadow);border:1px solid #d5e2d1;padding:21px;overflow:hidden}.progressRow{display:flex;align-items:center;gap:14px;margin:0 0 20px;font-weight:800;font-size:14px;color:var(--deep)}.progressTrack{height:12px;flex:1;background:#e8efe3;border-radius:99px;overflow:hidden}.progressFill{height:100%;width:0;background:linear-gradient(90deg,#4e9270,#82af71);border-radius:99px;transition:width .2s}.stars{background:#f8eac5;color:#6d4a16;border-radius:12px;padding:8px 11px;white-space:nowrap}.question{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:stretch}.picture{background-color:#e8e7d3;background-image:url("innu-junior-images.png");background-size:400% 300%;background-repeat:no-repeat;aspect-ratio:1;min-width:0;width:100%;align-self:center;border-radius:20px;box-shadow:inset 0 0 0 1px #00000010;position:relative}.pictureTag{position:absolute;bottom:12px;left:12px;right:12px;background:#fffdf3f2;padding:10px;text-align:center;border-radius:13px;color:var(--deep);font-size:clamp(19px,3vw,27px);font-weight:900;box-shadow:0 3px 14px #00000014}
+.questionBody{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:13px;min-width:0;padding:2px 1px}.questionBody h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;margin:0;line-height:1.15}.prompt{font-weight:650;color:var(--muted);margin:0;line-height:1.4}.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:50px}.slot{display:grid;place-items:center;min-width:34px;width:43px;height:53px;border:2px dashed #c6d4c5;color:var(--deep);border-radius:10px;font-size:26px;font-weight:900;background:#f6f8f0;line-height:1;text-transform:lowercase}.slot.filled{border:2px solid #609779;background:#dfeddb;color:#214e37;cursor:pointer;box-shadow:0 3px 0 #90ac90}.slot.correct{border:2px solid #67a874;background:#d9efcf}.letters{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}.letter{width:48px;height:52px;background:#f8dfa0;color:#4a381e;border:1px solid #ddbb73;border-radius:12px;font-weight:900;font-size:29px;box-shadow:0 4px 0 #c6a35c;text-transform:lowercase}.letter:disabled{background:#efece3;border-color:#e2dfd3;color:#afaa9f;box-shadow:none}.letter:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #c6a35c}.entry{width:100%;border:2px solid #aac5ae;background:#f6faf2;min-height:60px;border-radius:12px;padding:9px 15px;font-size:29px;font-weight:800;color:var(--deep);outline-offset:2px}.actions{display:flex;gap:9px;flex-wrap:wrap}.action{min-height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;font-weight:800;flex:1;background:#edf3e9;border:1px solid #c5d7c5;white-space:nowrap}.action.primary{flex:1.4;color:white;background:var(--green);border-color:var(--green);box-shadow:0 3px 0 #174333}.action.hint{background:#fff0cb;border-color:#e8ce8c;color:#694716}.action:disabled{opacity:.45;box-shadow:none}.feedback{min-height:54px;padding:12px 14px;border-radius:13px;background:#f3f5ed;color:#567064;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.feedback.good{background:#dff0d8;color:#25562d}.feedback.retry{background:#fff0c9;color:#6b4a19}.feedback strong{font-size:19px}.note{font-size:12px;color:#62776a;margin:0;line-height:1.4}.learnWord{font-size:clamp(34px,6vw,62px);font-weight:900;color:var(--deep);letter-spacing:.02em;margin:0;overflow-wrap:anywhere}.options{display:grid;grid-template-columns:1fr;gap:10px}.option{background:#edf5e8;border:1px solid #b9d1bb;color:#244f3b;border-radius:13px;padding:13px 20px;font-size:24px;letter-spacing:.035em;text-align:left;font-weight:850;box-shadow:0 3px 0 #c8ddc5}.option:hover:not(:disabled){background:#dbedd4}.option.selected{background:#f5dca1;border-color:#cead65;box-shadow:0 3px 0 #c6a35c}.option.correct{background:#bfe4a9;border-color:#6aa262;box-shadow:0 3px 0 #82ae72}.option:disabled{cursor:default}
+.finish{padding:25px;text-align:center}.finishIcon{font-size:65px;line-height:1}.finish h2{font-size:40px;margin:12px 0 8px;color:var(--deep);letter-spacing:-.04em}.finish p{color:var(--muted);font-weight:650}.finish .action{display:inline-flex;margin:10px 4px}.review{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;margin-top:22px}.reviewItem{display:flex;gap:9px;align-items:center;border:1px solid #d5e2d1;border-radius:12px;padding:8px;background:#f6f8ee;min-width:0}.reviewItem .thumb{width:56px;height:56px;flex:0 0 56px;border-radius:8px;background:url("innu-junior-images.png") no-repeat;background-size:400% 300%}.reviewName{font-size:12px;color:var(--muted);margin:0}.reviewWord{font-size:17px;font-weight:850;color:var(--deep);overflow-wrap:anywhere}.sources{margin:24px 5px 0;color:#64746a;font-size:13px;line-height:1.6}.sources summary{cursor:pointer;font-weight:800;color:var(--deep)}.sources a{font-weight:650}.bottom{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:19px}
+@media(max-width:790px){.wrap{padding:15px 16px 30px}.intro{align-items:start}.intro p{font-size:16px}.question{gap:17px}.game{padding:16px}.letter{width:43px;height:47px}.slot{width:37px;height:46px}.review{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:590px){.top{padding-bottom:11px}.brand{font-size:11px;letter-spacing:.05em}.brandLogo{width:35px;height:35px}.back{font-size:12px;padding:9px}.intro{align-items:start;gap:9px;margin-bottom:15px}.intro h1{font-size:clamp(34px,9vw,45px)}.intro p{font-size:14px;margin-top:6px}.audio{font-size:13px;padding:10px 9px}.selector{gap:9px}.chip{padding:10px 10px;font-size:12px}.selector .group{flex-wrap:wrap}.question{grid-template-columns:1fr;gap:13px}.picture{width:100%;max-width:265px;aspect-ratio:1;justify-self:center}.pictureTag{padding:7px;font-size:21px;bottom:8px}.game{padding:12px;border-radius:19px}.progressRow{gap:8px;margin-bottom:12px}.questionBody{gap:10px}.action{padding:10px 9px;font-size:14px;min-height:46px}.feedback{font-size:14px;min-height:48px;padding:9px}.review{grid-template-columns:1fr}.reviewItem .thumb{width:48px;height:48px;flex-basis:48px}.finish{padding:15px 3px}.finish h2{font-size:33px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.junior-tester{display:flex;align-items:center;gap:13px;padding:13px 16px;margin:18px 5px 0;border:1px solid #c4d8bb;background:#e3efdb;border-radius:13px;color:#31543c}.junior-tester span{background:#f4ce7e;padding:8px 12px;border-radius:9px;font-size:19px;font-weight:900;color:#5f421c}.junior-tester strong,.junior-tester small{display:block}.junior-tester small{color:#5c725f;font-size:12px;margin-top:2px}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><span class="brandLogo" aria-hidden="true">A</span> ARNO × RévoluShann</div><a class="back" href="./">← Retour Radio Innu</a></header>
+<div class="intro"><div><h1>Innu-Aimun <span>Junior</span></h1><p>Mes premiers mots innus · Uashat mak Mani-utenam</p></div><button id="audio" class="audio" type="button" aria-pressed="true">🔊 Sons</button></div>
+<nav class="selector" aria-label="Choisir une activité">
+<div class="group" id="categories" aria-label="Catégories"><button class="chip" type="button" data-category="all" aria-pressed="true">Tous</button><button class="chip" type="button" data-category="animals" aria-pressed="false">Animaux</button><button class="chip" type="button" data-category="nature" aria-pressed="false">Nature</button><button class="chip" type="button" data-category="home" aria-pressed="false">Quotidien</button></div>
+<div class="group mode" id="modes" aria-label="Mode"><button class="chip" type="button" data-mode="learn" aria-pressed="false">Découvrir</button><button class="chip" type="button" data-mode="letters" aria-pressed="true">Lettres</button><button class="chip" type="button" data-mode="write" aria-pressed="false">Écrire</button></div>
+</nav>
+<main class="game">
+<div id="play">
+<div class="progressRow"><span id="progressText">Mot 1/12</span><div class="progressTrack" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progress"><div id="progressFill" class="progressFill"></div></div><span class="stars" id="stars" aria-live="polite">★ 0 / 12</span></div>
+<div class="question">
+<div id="picture" class="picture" role="img" aria-label="Illustration"><div class="pictureTag" id="pictureTag"></div></div>
+<section class="questionBody" aria-labelledby="questionTitle">
+<h2 id="questionTitle">Comment ça s’écrit en innu ?</h2><p id="prompt" class="prompt">Place les lettres dans le bon ordre.</p>
+<div id="learnArea" hidden><p class="learnWord" id="learnWord" lang="moe"></p></div>
+<div id="lettersArea"><div id="slots" class="slots" role="group" aria-label="Mot à construire"></div><div id="letters" class="letters" role="group" aria-label="Lettres disponibles"></div></div>
+<form id="writeForm" hidden><label for="entry" class="note">Écris le mot en innu-aimun :</label><input id="entry" class="entry" name="mot" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" inputmode="text" lang="moe" placeholder="Ton mot"></form>
+<p class="note" id="smallU" hidden>Le petit ᵘ fait partie de l’écriture du mot. Au clavier, tu peux écrire « u ».</p>
+<div class="actions" id="gameActions"><button id="hint" class="action hint" type="button">💡 Indice</button><button id="clear" class="action" type="button">Effacer</button><button id="validate" class="action primary" type="button">Valider ✓</button></div>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+<div class="actions" id="nextActions" hidden><button type="button" class="action primary" id="next">Mot suivant →</button></div>
+</section></div></div>
+<section class="finish" id="finish" hidden><div class="finishIcon" aria-hidden="true">🌟</div><h2 id="finishTitle">Bravo !</h2><p id="finishMessage"></p><button type="button" class="action primary" id="restart">Rejouer</button><button type="button" class="action" id="learnAgain">Revoir les mots</button><div class="review" id="review"></div></section>
+</main>
+<details class="sources"><summary>Parents et enseignants : sources et orthographe</summary>
+<p>Ce mini-jeu indépendant utilise des formes écrites attestées dans les ressources d’innu-aimun, en privilégiant l’orthographe standard. Uashat mak Mani-utenam appartient au dialecte central. Les usages et la prononciation peuvent varier selon les communautés. Une validation par une personne locutrice ou enseignante de la communauté est recommandée avant une utilisation en classe.</p>
+<ul><li><a href="https://innu-aimun.ca/francais/dictionnaires/listes-de-vocabulaire/animaux/" target="_blank" rel="noopener">Innu-aimun — vocabulaire des animaux</a> (chien, chat, ours, castor).</li>
+<li><a href="https://www.innu-aimun.ca/wp-content/uploads/2017/07/G6-f.pdf" target="_blank" rel="noopener">Yvette Mollen — fiche G6-f, noms inanimés</a> (rivière, fleur, feuille, maison).</li>
+<li><a href="https://jeux.innu-aimun.ca/lessons/view/355?dialect=2" target="_blank" rel="noopener">Innu-aimun — vocabulaire 3</a> (feu).</li>
+<li><a href="https://www.innu-aimun.ca/wp-content/uploads/2017/07/G1-b.pdf" target="_blank" rel="noopener">Yvette Mollen — fiche G1-b, classes de mots</a> (maison, voiture, pomme).</li>
+<li><a href="https://innu-aimun.ca/francais/grammaire/mots/les-mots-graphiques/" target="_blank" rel="noopener">Innu-aimun — les mots graphiques</a> (manteau).</li>
+<li><a href="https://innu-aimun.ca/francais/a-propos/a-propos-de-linnu/" target="_blank" rel="noopener">Innu-aimun — dialectes et langue innue</a> et <a href="https://www.tshakapesh.ca/langue/apprendre-linnu-aimun/" target="_blank" rel="noopener">Institut Tshakapesh — apprendre l’innu-aimun</a> (autres ressources, dictionnaire et prononciation).</li></ul>
+<p>Aucun compte, microphone, clavardage ou renseignement personnel n’est requis pour jouer. Les illustrations sont originales.</p></details>
+<aside class="junior-tester"><span>★ 10/10</span><div><strong>Émett Labbé</strong><small>Testeur du jeu · Approuvé !</small></div></aside>
+<footer class="bottom"><span>Radio Innu · ARNO Divertissement</span><span>Création éducative RévoluShann</span></footer>
+</div>
+<script>
+"use strict";
+const WORDS=[
+ {fr:"Un chien",word:"atimᵘ",category:"animals",cell:0},
+ {fr:"Un chat",word:"minush",category:"animals",cell:1},
+ {fr:"Un ours",word:"mashkᵘ",category:"animals",cell:2},
+ {fr:"Un castor",word:"amishkᵘ",category:"animals",cell:3},
+ {fr:"Une rivière",word:"shipu",category:"nature",cell:4},
+ {fr:"Une fleur",word:"uapikun",category:"nature",cell:5},
+ {fr:"Une feuille",word:"nipish",category:"nature",cell:6},
+ {fr:"Du feu",word:"ishkuteu",category:"nature",cell:7},
+ {fr:"Une maison",word:"mitshuap",category:"home",cell:8},
+ {fr:"Une voiture",word:"utapan",category:"home",cell:9},
+ {fr:"Une pomme",word:"uapimin",category:"home",cell:10},
+ {fr:"Un manteau",word:"akup",category:"home",cell:11}
+];
+const $=id=>document.getElementById(id);
+const normalize=s=>s.trim().normalize("NFKC").toLowerCase();
+const chars=s=>Array.from(s);
+const state={category:"all",mode:"letters",queue:[],index:0,solved:0,complete:false,hintShown:false,tiles:[],chosen:[]};
+let audioOn=true,ctx=null;
+function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function cellPosition(i){return ((i%4)/3*100)+"% "+(Math.floor(i/4)/2*100)+"%"}
+function current(){return state.queue[state.index]}
+function showFeedback(text,kind=""){const el=$("feedback");el.textContent=text;el.className="feedback"+(kind?" "+kind:"")}
+function initAudio(){if(!audioOn)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!ctx||ctx.state==="closed")ctx=new Audio();ctx.resume().catch(()=>{})}catch{}}
+function chime(good){if(!audioOn||!ctx||ctx.state!=="running")return;const notes=good?[523,659,784]:[392,330];const now=ctx.currentTime+.02;notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=now+i*.12;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.24)})}
+function start(){
+ state.queue=(state.category==="all"?WORDS:WORDS.filter(w=>w.category===state.category)).slice();
+ if(state.mode!=="learn")state.queue=shuffle(state.queue);
+ state.index=0;state.solved=0;
+ $("play").hidden=false;$("finish").hidden=true;
+ for(const button of document.querySelectorAll("[data-category]"))button.setAttribute("aria-pressed",String(button.dataset.category===state.category));
+ for(const button of document.querySelectorAll("[data-mode]"))button.setAttribute("aria-pressed",String(button.dataset.mode===state.mode));
+ loadCurrent();
+}
+function loadCurrent(){
+ const w=current();state.complete=false;state.hintShown=false;state.chosen=[];
+ state.tiles=shuffle(chars(w.word));if(state.tiles.join("")===w.word&&state.tiles.length>1)state.tiles.push(state.tiles.shift());
+ $("picture").style.backgroundPosition=cellPosition(w.cell);
+ $("picture").setAttribute("aria-label",w.fr);$("pictureTag").textContent=w.fr;
+ $("questionTitle").textContent=state.mode==="learn"?"Découvre ce mot en innu !":"Comment ça s’écrit en innu ?";
+ $("prompt").textContent=state.mode==="learn"?"Lis le mot et essaie de le retenir.":state.mode==="letters"?"Place les lettres dans le bon ordre.":"Écris le mot sans les lettres d’aide.";
+ $("learnWord").textContent=w.word;
+ $("learnArea").hidden=state.mode!=="learn";$("lettersArea").hidden=state.mode!=="letters";$("writeForm").hidden=state.mode!=="write";
+ $("smallU").hidden=state.mode!=="learn"||!w.word.includes("ᵘ");$("entry").value="";$("entry").disabled=false;
+ $("gameActions").hidden=state.mode==="learn";$("nextActions").hidden=state.mode!=="learn";$("next").textContent=state.index===state.queue.length-1?"Terminer ✓":"Mot suivant →";
+ $("hint").disabled=false;
+ showFeedback(state.mode==="learn"?"Prends ton temps. Passe au suivant quand tu veux.":state.mode==="letters"?"Touche une lettre pour commencer.":"Tu peux utiliser l’indice si tu as besoin d’aide.");
+ renderLetters();updateProgress();
+}
+function updateProgress(){
+ const total=state.queue.length,done=state.index+(state.complete?1:0);
+ $("progressText").textContent="Mot "+(state.index+1)+"/"+total;
+ $("stars").textContent=state.mode==="learn"?"📖 "+(state.index+1)+"/"+total:"★ "+state.solved+" / "+total;
+ $("progress").setAttribute("aria-valuemax",String(total));$("progress").setAttribute("aria-valuenow",String(done));
+ $("progressFill").style.width=done/total*100+"%";
+}
+function renderLetters(){
+ const slots=$("slots"),letters=$("letters");slots.replaceChildren();letters.replaceChildren();
+ if(state.mode!=="letters"){$("validate").disabled=state.complete;$("clear").disabled=state.complete;return}
+ const w=current();const n=chars(w.word).length;
+ for(let i=0;i<n;i++){
+  const filled=state.chosen[i]!==undefined,el=document.createElement(filled?"button":"span");
+  el.className="slot"+(filled?" filled":"")+(state.complete?" correct":"");
+  if(filled){el.type="button";el.textContent=state.tiles[state.chosen[i]];el.setAttribute("aria-label","Retirer "+el.textContent+" (position "+(i+1)+")");el.disabled=state.complete;el.onclick=()=>{if(state.complete)return;state.chosen.splice(i,1);renderLetters()}}
+  else{el.setAttribute("aria-hidden","true")}
+  slots.append(el);
+ }
+ state.tiles.forEach((letter,i)=>{const el=document.createElement("button");el.type="button";el.className="letter";el.textContent=letter;el.disabled=state.complete||state.chosen.includes(i)||state.chosen.length>=n;el.setAttribute("aria-label","Lettre "+letter);el.onclick=()=>{if(el.disabled)return;state.chosen.push(i);renderLetters()};letters.append(el)});
+ $("validate").disabled=state.complete||state.chosen.length!==n;$("clear").disabled=state.complete||!state.chosen.length;
+}
+function clear(){
+ if(state.complete)return;
+ state.chosen=[];$("entry").value="";renderLetters();
+ showFeedback("Essaie encore, tu es capable !");if(state.mode==="write")$("entry").focus();
+}
+function hint(){
+ if(state.complete)return;
+ const w=current(),answer=chars(w.word);
+ if(!state.hintShown){state.hintShown=true;showFeedback("Indice : le mot commence par « "+answer[0]+" » et contient "+answer.length+" lettres.", "retry");if(state.mode==="letters"&&!state.chosen.length){state.chosen=[state.tiles.indexOf(answer[0])];renderLetters()}}
+ else{showFeedback("Voici l’écriture : "+w.word+". Essaie de le reproduire !","retry");if(w.word.includes("ᵘ"))$("smallU").hidden=false;$("hint").disabled=true}
+}
+function validate(){
+ if(state.mode==="learn"||state.complete)return;
+ initAudio();
+ const w=current(),answer=state.mode==="letters"?state.chosen.map(i=>state.tiles[i]).join(""):$("entry").value;
+ if(!answer.trim()){showFeedback("Essaie d’écrire le mot !","retry");return}
+ if(normalize(answer)!==normalize(w.word)){
+  chime(false);showFeedback("Presque ! Regarde les lettres et réessaie.","retry");return;
+ }
+ state.complete=true;state.solved++;chime(true);
+ showFeedback("Bravo ! "+w.fr+" s’écrit "+w.word+".","good");
+ $("learnWord").textContent=w.word;$("smallU").hidden=!w.word.includes("ᵘ");
+ $("entry").disabled=true;$("gameActions").hidden=true;$("nextActions").hidden=false;
+ renderLetters();updateProgress();$("next").focus();
+}
+function next(){
+ if(state.mode!=="learn"&&!state.complete)return;
+ if(state.index+1<state.queue.length){state.index++;loadCurrent();return}
+ showFinish();
+}
+function showFinish(){
+ $("play").hidden=true;$("finish").hidden=false;
+ $("finishTitle").textContent=state.mode==="learn"?"Tu as découvert tous les mots !":"Bravo, tu as terminé !";
+ $("finishMessage").textContent=state.mode==="learn"?"Tu peux maintenant jouer avec les "+state.queue.length+" mots.":"Tu as écrit "+state.solved+" mots sur "+state.queue.length+" ! Continue de pratiquer.";
+ const review=$("review");review.replaceChildren();
+ state.queue.forEach(w=>{const item=document.createElement("article"),thumb=document.createElement("span"),body=document.createElement("div"),name=document.createElement("p"),word=document.createElement("strong");item.className="reviewItem";thumb.className="thumb";thumb.style.backgroundPosition=cellPosition(w.cell);thumb.setAttribute("aria-hidden","true");name.className="reviewName";name.textContent=w.fr;word.className="reviewWord";word.lang="moe";word.textContent=w.word;body.append(name,word);item.append(thumb,body);review.append(item)});
+ $("restart").textContent=state.mode==="learn"?"Jouer avec les lettres":"Rejouer";
+ $("restart").focus();
+}
+document.querySelectorAll("[data-category]").forEach(el=>el.onclick=()=>{if(state.category!==el.dataset.category){state.category=el.dataset.category;start()}});
+document.querySelectorAll("[data-mode]").forEach(el=>el.onclick=()=>{if(state.mode!==el.dataset.mode){state.mode=el.dataset.mode;start()}});
+$("audio").onclick=()=>{audioOn=!audioOn;$("audio").textContent=audioOn?"🔊 Sons":"🔇 Muet";$("audio").setAttribute("aria-pressed",String(audioOn));if(audioOn)initAudio()};
+$("clear").onclick=clear;$("hint").onclick=hint;$("validate").onclick=validate;$("next").onclick=next;
+$("writeForm").onsubmit=e=>{e.preventDefault();validate()};
+$("restart").onclick=()=>{if(state.mode==="learn")state.mode="letters";start()};
+$("learnAgain").onclick=()=>{state.mode="learn";start()};
+document.addEventListener("pointerdown",initAudio,{once:true});document.addEventListener("keydown",initAudio,{once:true});
+start();
+</script>
+</body>
+</html>
